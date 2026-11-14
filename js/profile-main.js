@@ -10,6 +10,40 @@ function createMainItemCard(title, subtitle, duration, description, link) {
     </div>`;
 }
 
+function createCourseList(courses, educationIndex) {
+  if (!courses || courses.length === 0) {
+    return "";
+  }
+
+  const visibleCourseCount = 5;
+  const courseListId = `education-courses-${educationIndex}`;
+  const hasMoreCourses = courses.length > visibleCourseCount;
+  const visibleCourses = courses.slice(0, visibleCourseCount);
+  const additionalCourses = courses.slice(visibleCourseCount);
+
+  return `<div class="px-3 pt-2">
+        <h6 class="fw-semibold mb-2">Relevant Courses</h6>
+        <ul class="list-dashed ${hasMoreCourses ? "mb-0" : "mb-2"}">
+            ${visibleCourses.map((course) => `<li>${course}</li>`).join("")}
+        </ul>
+        ${
+          hasMoreCourses
+            ? `<div id="${courseListId}" class="course-list-extra" aria-hidden="true">
+                <div>
+                  <ul class="list-dashed mb-2">
+                    ${additionalCourses.map((course) => `<li>${course}</li>`).join("")}
+                  </ul>
+                </div>
+              </div>
+              <button type="button" class="course-toggle btn btn-link btn-sm p-0 text-color-primary" aria-expanded="false" aria-controls="${courseListId}" data-course-count="${courses.length}">
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                <span>Show all ${courses.length} courses</span>
+              </button>`
+            : ""
+        }
+    </div>`;
+}
+
 function createPublicationCard(
   title,
   type,
@@ -74,6 +108,7 @@ function contentLoad() {
       item.detail,
       item.link,
     );
+    educationContainer.innerHTML += createCourseList(item.courses, index);
     if (index < education.length - 1) {
       educationContainer.innerHTML += `<hr/>`;
     }
@@ -127,6 +162,24 @@ function contentLoad() {
   });
   skill.map((item) => {
     skillContainer.innerHTML += createGridItemCard(item.category, item.items);
+  });
+
+  document.querySelectorAll(".course-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+      const additionalCourses = document.getElementById(
+        button.getAttribute("aria-controls"),
+      );
+      const isExpanded = button.getAttribute("aria-expanded") === "true";
+      const willExpand = !isExpanded;
+      const courseCount = button.dataset.courseCount;
+
+      additionalCourses.classList.toggle("is-expanded", willExpand);
+      additionalCourses.setAttribute("aria-hidden", String(!willExpand));
+      button.setAttribute("aria-expanded", String(willExpand));
+      button.querySelector("span").textContent = willExpand
+        ? "Show top 5 courses"
+        : `Show all ${courseCount} courses`;
+    });
   });
 }
 

@@ -146,6 +146,53 @@ h5{
     padding-left: 0.5em !important;
 }
 
+.course-toggle {
+    text-decoration: none;
+}
+
+.course-toggle:hover,
+.course-toggle:focus-visible {
+    color: var(--primary);
+    text-decoration: underline dotted 1px;
+    text-underline-offset: 3px;
+}
+
+.course-toggle i {
+    display: inline-block;
+    margin-right: 0.2rem;
+    transition: transform 0.35s ease;
+}
+
+.course-toggle[aria-expanded="true"] i {
+    transform: rotate(180deg);
+}
+
+.course-list-extra {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition: grid-template-rows 0.35s ease, opacity 0.25s ease;
+}
+
+.course-list-extra > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.course-list-extra.is-expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .course-list-extra,
+    .course-toggle i {
+        transition: none;
+    }
+}
+
 .box-link, .box-construct-link, .box-danger-link{
     display: flex;
     flex-direction: row;

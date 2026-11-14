@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-100">
 
 <head>
     <!-- Google tag (gtag.js) -->
@@ -24,22 +24,24 @@
     <title>Page not found</title>
 </head>
 
-<body class="d-flex flex-column h-100 bg-dark mb-5">
-    <main class="flex-shrink-0 p-5 my-auto">
-        <div class="container text-white">
-            <p class="mt-3 h1 display-2 fw-bolder">404</p>
-            <p class="mt-3 h2">Oops! This page could not be found.</p>
-            <p class="mt-3">
+<body class="d-flex flex-column min-vh-100 bg-dark mb-0">
+    <main class="d-flex flex-grow-1 align-items-center py-5" aria-labelledby="not-found-heading">
+        <div class="container px-4 py-5">
+            <p class="mb-0 display-2 fw-bolder text-warning" aria-hidden="true">:-(</p>
+            <h1 id="not-found-heading" class="mt-3 h2 text-white">Oops! This page could not be found.</h1>
+            <p class="mt-3 text-white-50">
                 Sorry, but the page you were trying to view does not exist.
             </p>
-            <a href="/" class="btn btn-sm btn-light">Go to Homepage</a>
+            <a href="/" class="btn btn-sm btn-light mt-2">Go to Homepage</a>
         </div>
     </main>
     <!-- Sticky footer -->
     <footer class="footer bg-dark">
         <div class="container d-flex flex-row justify-content-between p-2">
             <span class="text-white small" id="copyright"></span>
-            <span class="text-white-50 small" id="link"><a href="https://www.github.com/waterthatfrozen/" class="link-light text-decoration-none" target="_blank"><i class="bi bi-github"></i> GitHub</a></span>
+            <span class="text-white-50 small" id="link"><a href="https://www.github.com/waterthatfrozen/"
+                    class="link-light text-decoration-none" target="_blank"><i class="bi bi-github"></i>
+                    GitHub</a></span>
         </div>
     </footer>
 </body>
