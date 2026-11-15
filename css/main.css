@@ -146,6 +146,47 @@ h5{
     padding-left: 0.5em !important;
 }
 
+.secret-lock-panel {
+    width: 100%;
+}
+
+.secret-unlock-form {
+    width: 100%;
+}
+
+.secret-password-row {
+    display: flex;
+    align-items:flex-start;
+    gap: 0.5rem;
+}
+
+.secret-password-row .form-control {
+    min-width: 0;
+}
+
+#secret-password-status {
+    min-height: 1.5rem;
+}
+
+#secret-unlock-button {
+    display: flex;
+    align-items: center;
+}
+
+#secret-password-help {
+    font-weight: normal;
+}
+
+@media (max-width: 480px) {
+    .secret-password-row {
+        flex-direction: column;
+    }
+
+    .secret-password-row .btn {
+        width: 100%;
+    }
+}
+
 .course-toggle {
     text-decoration: none;
 }
