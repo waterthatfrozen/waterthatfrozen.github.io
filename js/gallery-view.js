@@ -7,7 +7,7 @@ function createImage(basePath, albumName, index, shouldLazyLoad = true){
             <img 
                 ${shouldLazyLoad ? `data-src="${imageSrc}"` : `src="${imageSrc}"`}
                 ${shouldLazyLoad ? `src="${placeholderSrc}"` : ''}
-                class="img-fluid rounded border border-secondary shadow ${shouldLazyLoad ? 'lazy-image' : ''}" 
+                class="gallery-thumb ${shouldLazyLoad ? 'lazy-image' : ''}"
                 alt="Image from ${albumName}" 
                 id="image-${index}"
                 loading="${shouldLazyLoad ? 'lazy' : 'eager'}"

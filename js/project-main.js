@@ -50,29 +50,43 @@ const topButton = document.getElementById("top-button");
 const profileGuide = document.getElementById("profile-guide");
 const profileGuideToggle = document.getElementById("profile-guide-toggle");
 let windowHeight = window.innerHeight;
-let clickedGuideLink = null;
-let clickedGuideLinkTimer = null;
+let guideUpdateFrame = 0;
 
-function updateGuideActiveLink(forcedLink = null) {
+function updateGuideActiveLink() {
   const links = [
     ...profileGuide.querySelectorAll("#profile-guide-content a[href^='#']"),
   ];
-  const threshold = window.innerHeight * 0.35;
-  let activeLink = forcedLink || links[0];
+  if (!links.length) return;
+
+  const scrollTop = window.scrollY || document.documentElement.scrollTop;
+  const viewportBottom = scrollTop + window.innerHeight;
+  const documentHeight = Math.max(
+    document.body.scrollHeight,
+    document.documentElement.scrollHeight,
+  );
+  const threshold = Math.min(180, window.innerHeight * 0.28);
+  let activeLink = links[0];
 
   links.forEach((link) => {
     const target = document.querySelector(link.hash);
-    if (!forcedLink && target && target.getBoundingClientRect().top <= threshold) {
+    if (target && target.getBoundingClientRect().top <= threshold) {
       activeLink = link;
     }
     link.classList.remove("active");
     link.removeAttribute("aria-current");
   });
 
-  if (activeLink) {
-    activeLink.classList.add("active");
-    activeLink.setAttribute("aria-current", "location");
-  }
+  if (documentHeight - viewportBottom <= 4) activeLink = links[links.length - 1];
+  activeLink.classList.add("active");
+  activeLink.setAttribute("aria-current", "location");
+}
+
+function scheduleGuideUpdate() {
+  if (guideUpdateFrame) return;
+  guideUpdateFrame = requestAnimationFrame(() => {
+    guideUpdateFrame = 0;
+    updateGuideActiveLink();
+  });
 }
 
 requestAnimationFrame(() => {
@@ -100,23 +114,18 @@ profileGuide.addEventListener("click", (event) => {
     event.preventDefault();
     const target = document.querySelector(link.hash);
     history.pushState(null, "", link.hash);
-    clickedGuideLink = link;
-    updateGuideActiveLink(link);
     if (target) {
-      target.scrollIntoView();
+      target.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
     }
-    window.clearTimeout(clickedGuideLinkTimer);
-    clickedGuideLinkTimer = window.setTimeout(() => {
-      updateGuideActiveLink(clickedGuideLink);
-      clickedGuideLink = null;
-    }, 600);
+    scheduleGuideUpdate();
   }
 }, true);
 
-window.onscroll = () => {
-  if (!clickedGuideLink) {
-    updateGuideActiveLink();
-  }
+window.addEventListener("scroll", () => {
+  scheduleGuideUpdate();
   if (
     document.body.scrollTop > windowHeight / 4 ||
     document.documentElement.scrollTop > windowHeight / 4
@@ -127,13 +136,14 @@ window.onscroll = () => {
     // fade out
     topButton.style.opacity = 0;
   }
-};
+}, { passive: true });
 
-window.onhashchange = () => updateGuideActiveLink();
+window.addEventListener("hashchange", scheduleGuideUpdate);
 
-window.onresize = () => {
+window.addEventListener("resize", () => {
   windowHeight = window.innerHeight;
-};
+  scheduleGuideUpdate();
+});
 
 const timeSpan = document.getElementById("time");
 const copyrightSpan = document.getElementById("copyright");
@@ -157,4 +167,7 @@ setInterval(() => {
   }
 }, 1000);
 
-window.onload = contentLoad;
+window.addEventListener("load", () => {
+  contentLoad();
+  requestAnimationFrame(scheduleGuideUpdate);
+});
