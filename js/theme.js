@@ -1,77 +1,58 @@
 (function () {
   const storageKey = "paphana-portfolio-theme";
   const root = document.documentElement;
-  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 
-  function getSavedTheme() {
-    try {
-      return localStorage.getItem(storageKey);
-    } catch (_error) {
-      return null;
-    }
+  root.dataset.theme = "light";
+  root.style.colorScheme = "light";
+  try {
+    localStorage.removeItem(storageKey);
+  } catch (_error) {
+    // The site remains light when storage is unavailable.
   }
 
-  function getTheme() {
-    const savedTheme = getSavedTheme();
-    if (savedTheme === "light" || savedTheme === "dark") {
-      return savedTheme;
-    }
-    return systemTheme.matches ? "dark" : "light";
-  }
+  const primaryNavigation = [
+    ["Profile", "/profile"],
+    ["Projects", "/projects"],
+    ["Gallery", "/gallery-main"],
+    ["Contacts", "/contacts"],
+  ];
 
-  function setTheme(theme, shouldSave) {
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme;
-
-    if (shouldSave) {
-      try {
-        localStorage.setItem(storageKey, theme);
-      } catch (_error) {
-        // The selected theme still applies when storage is unavailable.
-      }
-    }
-
-    const toggle = document.querySelector(".theme-toggle");
-    if (toggle) {
-      const isDark = theme === "dark";
-      toggle.setAttribute("aria-pressed", String(isDark));
-      toggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
-      toggle.setAttribute("title", `Switch to ${isDark ? "light" : "dark"} mode`);
-      toggle.querySelector(".theme-toggle__label").textContent = isDark ? "Light" : "Dark";
-      toggle.querySelector("i").className = isDark ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
-    }
-  }
-
-  setTheme(getTheme(), false);
-
-  function buildThemeToggle() {
-    if (document.querySelector(".theme-toggle")) return;
-
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "theme-toggle";
-    toggle.innerHTML = '<i aria-hidden="true"></i><span class="theme-toggle__label"></span>';
-    toggle.addEventListener("click", function () {
-      setTheme(root.dataset.theme === "dark" ? "light" : "dark", true);
-    });
+  function buildContentNavigation() {
+    if (document.body.classList.contains("home-page")) return;
 
     const headerContainer = document.querySelector(".nav-header-bar .container");
-    if (headerContainer) {
-      let controls = headerContainer.querySelector(".site-controls");
-      if (!controls) {
-        controls = document.createElement("div");
-        controls.className = "site-controls";
-        const trailingLink = headerContainer.querySelector(":scope > a");
-        if (trailingLink) controls.appendChild(trailingLink);
-        headerContainer.appendChild(controls);
-      }
-      controls.appendChild(toggle);
-    } else {
-      toggle.classList.add("theme-toggle--floating");
-      document.body.appendChild(toggle);
-    }
+    if (!headerContainer) return;
 
-    setTheme(root.dataset.theme, false);
+    const currentPath = window.location.pathname.replace(/\.html$/, "");
+    const homeLink = document.createElement("a");
+    homeLink.className = "site-home-link";
+    homeLink.href = "/";
+    homeLink.setAttribute("aria-label", "Back to home");
+    homeLink.innerHTML = '<i class="bi bi-arrow-left" aria-hidden="true"></i><span>Home</span>';
+
+    const navigation = document.createElement("nav");
+    navigation.className = "home-nav content-nav";
+    navigation.setAttribute("aria-label", "Main navigation");
+
+    primaryNavigation.forEach(([label, href]) => {
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = label;
+      if (currentPath === href) link.setAttribute("aria-current", "page");
+      navigation.appendChild(link);
+    });
+
+    headerContainer.replaceChildren(homeLink, navigation);
+    headerContainer.classList.add("site-navigation");
+  }
+
+  function loadSiteRefinementStyles() {
+    if (document.querySelector('link[data-site-refinement="true"]')) return;
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "/css/site-refinement.css";
+    stylesheet.dataset.siteRefinement = "true";
+    document.head.appendChild(stylesheet);
   }
 
   function enableRevealMotion() {
@@ -131,12 +112,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    buildThemeToggle();
+    loadSiteRefinementStyles();
+    buildContentNavigation();
     enableRevealMotion();
     requestAnimationFrame(() => document.body.classList.add("site-ready"));
-  });
-
-  systemTheme.addEventListener("change", function (event) {
-    if (!getSavedTheme()) setTheme(event.matches ? "dark" : "light", false);
   });
 })();

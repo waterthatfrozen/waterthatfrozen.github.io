@@ -1,0 +1,359 @@
+/* Home-only capsule composition. Loaded after main.css so the artwork stays predictable. */
+body.home-page {
+    --geometry-deep: color-mix(in srgb, var(--primary) 18%, #f05a91);
+    --geometry-mid: color-mix(in srgb, var(--primary) 12%, #ffb52e);
+    --geometry-bright: color-mix(in srgb, var(--primary) 6%, #ffd05a);
+    background: var(--primary);
+}
+
+html:has(body.home-page),
+body.home-page #intro > .home-hero {
+    background: var(--primary);
+}
+
+body.home-page .home-kinetic {
+    background:
+        linear-gradient(90deg,
+            var(--geometry-mid) 0 20%,
+            var(--geometry-deep) 20% 40%,
+            var(--primary) 40% 60%,
+            var(--geometry-mid) 60% 80%,
+            var(--primary) 80% 100%);
+}
+
+body.home-page .home-kinetic__bar {
+    width: 20%;
+    z-index: 2;
+    opacity: 1;
+    filter: none;
+    mix-blend-mode: normal;
+}
+
+body.home-page .home-kinetic__bar--one {
+    background: #fff;
+}
+
+body.home-page .home-kinetic__bar--two {
+    left: 30%;
+}
+
+body.home-page .home-kinetic__bar--overlay {
+    display: none;
+    opacity: 0.62;
+    filter: none;
+    mix-blend-mode: normal;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+body.home-page .home-kinetic__bar--six,
+body.home-page .home-kinetic__bar--seven,
+body.home-page .home-kinetic__bar--eight {
+    opacity: 0.62;
+    background-clip: padding-box;
+}
+
+.home-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.45rem, 0.8vw, 0.75rem);
+    width: 100%;
+    max-width: 33rem;
+    margin-top: clamp(1.25rem, 2.5vh, 1.8rem);
+}
+
+.home-shortcut {
+    display: flex;
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: clamp(0.65rem, 1vw, 0.9rem);
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 0.9rem;
+    color: #fff !important;
+    background: rgba(255,255,255,0.1);
+    text-decoration: none;
+    transition: transform 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.home-shortcut i {
+    align-self: flex-start;
+    font-size: clamp(1.05rem, 1.65vw, 1.45rem);
+    line-height: 1;
+}
+
+.home-shortcut span {
+    font-size: clamp(0.7rem, 0.72vw, 0.9rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.home-shortcut:hover,
+.home-shortcut:focus-visible {
+    color: var(--primary) !important;
+    background: #fff;
+    transform: translateY(-0.25rem);
+}
+
+@media (min-width: 900px) {
+    body.home-page .home-kinetic__bar--overlay {
+        display: block;
+        width: 20%;
+    }
+
+    body.home-page .home-kinetic__bar--six {
+        top: -28%;
+        left: 10%;
+        height: 92%;
+        background: #fff;
+        z-index: 1;
+        animation: capsule-swing-b 10.6s ease-in-out -6.2s infinite alternate;
+    }
+
+    body.home-page .home-kinetic__bar--seven {
+        top: 18%;
+        left: 40%;
+        height: 92%;
+        background: var(--geometry-deep);
+        z-index: 3;
+        animation: capsule-swing-a 11.8s ease-in-out -4.1s infinite alternate;
+    }
+
+    body.home-page .home-kinetic__bar--eight {
+        right: auto;
+        left: 70%;
+        bottom: -30%;
+        height: 88%;
+        background: #fff;
+        z-index: 1;
+        animation: capsule-swing-b 12.4s ease-in-out -8.3s infinite alternate;
+    }
+}
+
+@media (min-width: 700px) and (max-width: 899.98px) {
+    body.home-page .home-kinetic {
+        background:
+            linear-gradient(90deg,
+                var(--primary) 0 33.333%,
+                var(--geometry-deep) 33.333% 66.666%,
+                var(--geometry-mid) 66.666% 100%);
+    }
+
+    body.home-page .home-kinetic__bar--overlay {
+        display: block;
+        width: 33.333%;
+    }
+
+    body.home-page .home-kinetic__bar--one,
+    body.home-page .home-kinetic__bar--two,
+    body.home-page .home-kinetic__bar--three {
+        width: 33.333%;
+    }
+
+    body.home-page .home-kinetic__bar--one {
+        left: 0;
+    }
+
+    body.home-page .home-kinetic__bar--three {
+        right: auto;
+        left: 66.667%;
+    }
+
+    body.home-page .home-kinetic__bar--six {
+        top: -30%;
+        left: 16.667%;
+        height: 86%;
+        background: #fff;
+        z-index: 1;
+        animation: capsule-swing-b 10.6s ease-in-out -6.2s infinite alternate;
+    }
+
+    body.home-page .home-kinetic__bar--seven {
+        top: 22%;
+        right: auto;
+        left: 50%;
+        height: 88%;
+        background: var(--geometry-deep);
+        z-index: 3;
+        animation: capsule-swing-a 11.8s ease-in-out -4.1s infinite alternate;
+    }
+
+    body.home-page .home-kinetic__bar--eight {
+        display: none;
+    }
+}
+
+@media (min-width: 520px) and (max-width: 699.98px) {
+    body.home-page .home-kinetic {
+        background:
+            linear-gradient(90deg,
+                var(--primary) 0 50%,
+                var(--geometry-deep) 50% 100%);
+    }
+
+    body.home-page .home-kinetic__bar--overlay {
+        display: none;
+    }
+
+    body.home-page .home-kinetic__bar--six {
+        top: 8%;
+        left: 25%;
+        display: block;
+        width: 50%;
+        height: 82%;
+        background: #fff;
+        z-index: 1;
+        animation: capsule-swing-b 11.2s ease-in-out -6.2s infinite alternate;
+    }
+
+    body.home-page .home-kinetic__bar--one,
+    body.home-page .home-kinetic__bar--two {
+        width: 50%;
+    }
+
+    body.home-page .home-kinetic__bar--one {
+        left: 0;
+    }
+
+    body.home-page .home-kinetic__bar--two {
+        left: 75%;
+    }
+}
+
+@media (min-width: 420px) and (max-width: 519.98px) {
+    html:has(body.home-page),
+    body.home-page {
+        overflow-y: auto;
+    }
+
+    body.home-page #main {
+        position: relative;
+        width: 100vw;
+        max-width: none;
+        min-height: 100svh;
+        height: auto;
+        overflow: visible;
+    }
+
+    body.home-page #intro > .home-hero {
+        grid-template-columns: 100vw;
+        min-height: 100svh;
+        height: auto;
+    }
+
+    body.home-page .home-introduction {
+        grid-column: 1;
+        min-height: 100svh;
+        padding: 7.5rem 1.35rem 6rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    body.home-page .home-introduction h1 {
+        max-width: 100%;
+        font-size: clamp(2.65rem, 13vw, 4rem);
+    }
+
+    body.home-page .home-kinetic {
+        display: none;
+    }
+
+    body.home-page .nav-header-bar,
+    body.home-page .footer {
+        width: 100vw;
+    }
+
+    body.home-page .nav-header-bar .container {
+        padding: 1rem 1.35rem !important;
+        gap: 0.65rem;
+    }
+
+    body.home-page .site-controls {
+        display: none;
+    }
+
+    body.home-page .footer .container {
+        padding: 0.85rem 1.35rem !important;
+    }
+}
+
+@media (max-width: 519.98px) {
+    .home-shortcuts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-shortcut {
+        aspect-ratio: 1.65;
+    }
+
+    body.home-page #intro > .home-hero {
+        position: relative;
+    }
+
+    body.home-page .home-introduction {
+        position: relative;
+        z-index: 2;
+    }
+
+    body.home-page .home-kinetic {
+        position: absolute;
+        inset: 0 0 auto auto;
+        z-index: 1;
+        display: block;
+        width: min(36vw, 10.5rem);
+        height: clamp(10rem, 30vh, 14.5rem);
+        overflow: hidden;
+        background: transparent;
+        pointer-events: none;
+    }
+
+    body.home-page .home-kinetic__bar {
+        display: none;
+        width: 46%;
+        border-radius: 999px;
+        animation: none !important;
+        transform: none !important;
+        will-change: auto;
+    }
+
+    body.home-page .home-kinetic__bar--one,
+    body.home-page .home-kinetic__bar--five {
+        display: block;
+        opacity: 0.72;
+    }
+
+    body.home-page .home-kinetic__bar--three {
+        display: block;
+        opacity: 1;
+    }
+
+    body.home-page .home-kinetic__bar--one {
+        top: -34%;
+        left: 0;
+        z-index: 1;
+        height: 88%;
+        background: #fff;
+    }
+
+    body.home-page .home-kinetic__bar--three {
+        top: -30%;
+        right: auto;
+        left: 25%;
+        z-index: 3;
+        height: 102%;
+        background: var(--geometry-deep);
+    }
+
+    body.home-page .home-kinetic__bar--five {
+        top: -40%;
+        right: 0;
+        z-index: 2;
+        height: 80%;
+        background: var(--geometry-mid);
+    }
+}

@@ -23,26 +23,26 @@
         defer></script>
     <script src="./js/theme.js"></script>
     <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/home-capsules.css">
     <script src="./js/main.js" defer></script>
 </head>
 
 <body class="text-start center-layout home-page">
     <header class="bg-navy nav-header-bar">
-        <div class="container d-flex flex-row justify-content-between py-2">
-            <span class="small"><a href="/" class="text-white">Welcome!</a></span>
+        <div class="container d-flex flex-row align-items-center py-2">
+            <a class="home-brand" href="/" aria-label="Paphana Yiwsiw home">
+                <img src="img/PY-2026.jpg" alt="Paphana Yiwsiw">
+            </a>
         </div>
     </header>
 
     <main id="main" class="container px-4">
         <!-- Intro Section -->
         <div id="intro" class="py-2">
-            <div class="d-block">
-                <div class="m-3 ms-0 ratio-1x1 img-fluid home-portrait">
-                    <img src="img/PY-2026.jpg" alt="Picture of me" class="rounded" width="150" height="150">
-                </div>
+            <div class="d-block home-hero">
                 <div class="mt-md-3 home-introduction">
                     <a href="#" target="_self">
-                        <h1 class="fw-bold">Paphana Yiwsiw <span class="fs-4 fw-normal">/ ปภาณ ยิวสิว</span></h1>
+                        <h1 class="fw-bold">Paphana Yiwsiw <span class="fs-4 fw-normal">ปภาณ ยิวสิว</span></h1>
                     </a>
                     <p>
                         Hey there! I am currently pursuing my Master's degree in <a
@@ -53,30 +53,41 @@
                         one of the world's largest online travel platform and a company under <a
                             href="https://www.bookingholdings.com/" target="_blank">Booking Holdings</a>.
                     </p>
+                    <nav class="home-shortcuts" aria-label="Explore the portfolio">
+                        <a class="home-shortcut" href="/profile">
+                            <i class="bi bi-file-earmark-person" aria-hidden="true"></i>
+                            <span>Profile</span>
+                        </a>
+                        <a class="home-shortcut" href="/projects">
+                            <i class="bi bi-file-earmark-code" aria-hidden="true"></i>
+                            <span>Projects</span>
+                        </a>
+                        <a class="home-shortcut" href="/gallery-main">
+                            <i class="bi bi-images" aria-hidden="true"></i>
+                            <span>Gallery</span>
+                        </a>
+                        <a class="home-shortcut" href="/contacts">
+                            <i class="bi bi-telephone-inbound" aria-hidden="true"></i>
+                            <span>Contacts</span>
+                        </a>
+                    </nav>
+                </div>
+                <div class="home-kinetic" aria-hidden="true">
+                    <span class="home-kinetic__bar home-kinetic__bar--one"></span>
+                    <span class="home-kinetic__bar home-kinetic__bar--two"></span>
+                    <span class="home-kinetic__bar home-kinetic__bar--three"></span>
+                    <span class="home-kinetic__bar home-kinetic__bar--four"></span>
+                    <span class="home-kinetic__bar home-kinetic__bar--five"></span>
+                    <span class="home-kinetic__bar home-kinetic__bar--six home-kinetic__bar--overlay"></span>
+                    <span class="home-kinetic__bar home-kinetic__bar--seven home-kinetic__bar--overlay"></span>
+                    <span class="home-kinetic__bar home-kinetic__bar--eight home-kinetic__bar--overlay"></span>
                 </div>
             </div>
-
-            <ul class="list-unstyled row row-cols-1">
-                <a href="/profile" class="col">
-                    <li class="box-link"><i class="bi bi-file-earmark-person home-menu-icon" aria-hidden="true"></i><span>Profile</span></li>
-                </a>
-                <a href="/projects" class="col">
-                    <li class="box-link"><i class="bi bi-file-earmark-code home-menu-icon" aria-hidden="true"></i><span>Projects</span></li>
-                </a>
-                <a href="/gallery-main" class="col">
-                    <li class="box-link"><i class="bi bi-images home-menu-icon" aria-hidden="true"></i><span>Gallery</span></li>
-                </a>
-                <a href="/contacts" class="col">
-                    <li class="box-link"><i class="bi bi-telephone-inbound home-menu-icon" aria-hidden="true"></i><span>Contacts</span></li>
-                </a>
-            </ul>
-
-            <!-- <div id="end" class="pb-3 mb-3"></div> -->
         </div>
     </main>
 
     <!-- Sticky footer -->
-    <footer class="footer bg-dark">
+    <footer class="footer">
         <div class="container d-flex flex-row justify-content-between p-2">
             <a href="/secrets"><span class="text-white small" id="copyright"></span></a>
             <a href="/clock" target="_blank">
