@@ -69,7 +69,7 @@ const work = [
   {
     position: "Private Tutor",
     company: "Self-employed / Freelance",
-    year: "June 2026 - Present",
+    year: "June 2026 - November 2026",
     detail: `- Tutoring upcoming freshman students in Introduction to Programming with Python <br/>
              - Providing hands-on programming exercises and exams to improve problem-solving skills`,
     link: null,

@@ -106,6 +106,7 @@ function renderProfileContent() {
 }
 
 function initializeSectionNavigation() {
+  const scroller = document.querySelector(".profile-content");
   const guide = document.getElementById("profile-guide");
   const toggle = document.getElementById("profile-guide-toggle");
   const topLink = document.getElementById("profile-guide-top");
@@ -131,9 +132,10 @@ function initializeSectionNavigation() {
   }
 
   function measureSections() {
+    const scrollerTop = scroller.getBoundingClientRect().top;
     sectionPositions = items.map(({ section }) => ({
       id: section.id,
-      top: section.getBoundingClientRect().top + window.scrollY,
+      top: section.getBoundingClientRect().top - scrollerTop + scroller.scrollTop,
     }));
   }
 
@@ -151,9 +153,9 @@ function initializeSectionNavigation() {
     // font swaps, disclosure expansion, responsive reflow, or restored scroll.
     measureSections();
 
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const viewportBottom = scrollTop + window.innerHeight;
-    const documentHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    const scrollTop = scroller.scrollTop;
+    const viewportBottom = scrollTop + scroller.clientHeight;
+    const documentHeight = scroller.scrollHeight;
     const activationLine = scrollTop + headerOffset() + 2;
     let activeId = sectionPositions[0]?.id;
 
@@ -179,7 +181,8 @@ function initializeSectionNavigation() {
   }
 
   function scrollToTarget(target, updateHistory = true) {
-    const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset();
+    const scrollerTop = scroller.getBoundingClientRect().top;
+    const targetTop = target.getBoundingClientRect().top - scrollerTop + scroller.scrollTop - headerOffset();
     const destination = target.id === "profile-top" ? 0 : Math.max(0, Math.round(targetTop));
 
     if (updateHistory) {
@@ -188,7 +191,7 @@ function initializeSectionNavigation() {
       else history.replaceState(null, "", hash);
     }
 
-    window.scrollTo({ top: destination, behavior: reducedMotion.matches ? "auto" : "smooth" });
+    scroller.scrollTo({ top: destination, behavior: reducedMotion.matches ? "auto" : "smooth" });
     if (target.id !== "profile-top") setActive(target.id);
   }
 
@@ -223,7 +226,7 @@ function initializeSectionNavigation() {
     scrollToTarget(document.getElementById("education-background"));
   });
 
-  window.addEventListener("scroll", () => scheduleUpdate(), { passive: true });
+  scroller.addEventListener("scroll", () => scheduleUpdate(), { passive: true });
   window.addEventListener("resize", () => scheduleUpdate({ remeasure: true }), { passive: true });
   window.addEventListener("hashchange", () => {
     const target = hashTarget();
@@ -272,3 +275,7 @@ function initializeClock() {
 renderProfileContent();
 initializeSectionNavigation();
 initializeClock();
+
+requestAnimationFrame(() => {
+  document.body.classList.add("site-ready");
+});

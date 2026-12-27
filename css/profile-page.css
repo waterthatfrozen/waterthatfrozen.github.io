@@ -1,6 +1,8 @@
 /* Shared foundation for the profile and future content pages. */
 .profile-document {
-    min-height: 100%;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     scroll-padding-top: 6rem;
     background: var(--primary);
 }
@@ -13,10 +15,11 @@ body.content-page {
     --content-bar-cream: #f5e7de;
     --content-bar-deep: color-mix(in srgb, var(--primary) 72%, #241126);
     min-height: 100%;
-    height: auto;
+    height: 100vh;
+    height: 100dvh;
     margin: 0;
     padding: 0;
-    overflow-x: clip;
+    overflow: hidden;
     color: #fff;
     background: color-mix(in srgb, var(--primary) 82%, #170f19);
 }
@@ -24,6 +27,16 @@ body.content-page {
 body.content-page::before,
 body.content-page::after {
     content: none;
+}
+
+.content-page .content-main {
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0 !important;
+    overflow: hidden;
 }
 
 .content-page a {
@@ -39,13 +52,34 @@ body.content-page::after {
 .content-stage {
     display: grid;
     grid-template-columns: var(--content-width) calc(100% - var(--content-width));
-    min-height: 100vh;
+    min-height: 0;
+    height: 100%;
 }
 
 .profile-content {
     min-width: 0;
+    min-height: 0;
+    height: 100%;
     padding: 0 clamp(2.25rem, 7vw, 7rem) 9rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, #fff 34%, transparent) transparent;
     background: var(--primary);
+}
+
+.profile-content::-webkit-scrollbar { width: 0.45rem; }
+.profile-content::-webkit-scrollbar-track { background: transparent; }
+.profile-content::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in srgb, #fff 34%, transparent);
+}
+
+.profile-content::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, #fff 54%, transparent);
 }
 
 .profile-content > * {
@@ -126,6 +160,41 @@ body.content-page::after {
     border-color: #fff;
     color: var(--primary) !important;
     background: #fff;
+}
+
+/* Staggered first-view reveal; the capsule bars keep their own vertical motion. */
+body.profile-page.site-ready .content-header__inner,
+body.profile-page.site-ready .content-footer__inner {
+    animation: profile-fade-in 0.65s ease-out both;
+}
+
+body.profile-page.site-ready .profile-introduction h1,
+body.profile-page.site-ready .profile-summary p,
+body.profile-page.site-ready .profile-explore {
+    animation: profile-content-in 0.72s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+body.profile-page.site-ready .profile-introduction h1 { animation-delay: 100ms; }
+body.profile-page.site-ready .profile-summary p:nth-child(1) { animation-delay: 180ms; }
+body.profile-page.site-ready .profile-summary p:nth-child(2) { animation-delay: 260ms; }
+body.profile-page.site-ready .profile-summary p:nth-child(3) { animation-delay: 340ms; }
+body.profile-page.site-ready .profile-explore { animation-delay: 420ms; }
+body.profile-page.site-ready .content-footer__inner { animation-delay: 360ms; }
+
+@keyframes profile-content-in {
+    from {
+        opacity: 0;
+        transform: translateY(1rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes profile-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 body.profile-page :is(
@@ -788,6 +857,10 @@ body.profile-page :is(
         left: -3rem !important;
     }
 
+    .content-page #profile-guide-top {
+        right: max(1rem, env(safe-area-inset-right));
+    }
+
     .content-page #profile-guide.is-hidden {
         transform: translate(calc(100% + 1px), -50%);
     }
@@ -890,6 +963,16 @@ body.profile-page :is(
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .profile-content { scroll-behavior: auto; }
+
+    body.profile-page.site-ready .content-header__inner,
+    body.profile-page.site-ready .content-footer__inner,
+    body.profile-page.site-ready .profile-introduction h1,
+    body.profile-page.site-ready .profile-summary p,
+    body.profile-page.site-ready .profile-explore {
+        animation: none;
+    }
+
     .content-kinetic__bar { animation: none; }
     .content-page #profile-guide,
     .content-page #profile-guide-content,
