@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-100">
+<html lang="en">
 
 <head>
     <!-- Google tag (gtag.js) -->
@@ -19,100 +19,114 @@
     <link
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Manrope:wght@300;400;700&family=Noto+Sans+Thai:wght@300;400;700&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-u1OknCvxWvY5kfmNBILK2hRnQC3Pr17a+RTT6rIHI7NnikvbZlHgTPOOmMi466C8" crossorigin="anonymous"
-        defer></script>
-    <script src="./js/theme.js"></script>
     <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/secret-capsules.css">
+    <link rel="stylesheet" href="./css/archive-pages.css">
     <script src="./js/files-data.js"></script>
     <script src="./js/files-main.js" defer></script>
+    <script src="./js/red-page-motion.js" defer></script>
 </head>
 
-<body class="text-start">
-    <header class="bg-danger nav-header-bar">
-        <div class="container d-flex flex-row justify-content-between py-2">
-            <span class="small text-white">
-                <a href="/secrets" class="text-white"><i class="bi bi-arrow-left"></i> Back</a> |
-                <a href="/" class="text-white"><i class="bi bi-arrow-left"></i> Home</a>
-            </span>
-            <a class="small text-white" href="#">CONFIDENTIAL DO NOT SHARE!</a>
+<body class="secret-page archive-page archive-page--pdf">
+    <header class="nav-header-bar secret-header archive-header">
+        <div class="secret-header__inner archive-header__inner">
+            <a class="secret-back" href="/secrets" aria-label="Back to the secret archive">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>Archive</span>
+            </a>
+            <a class="secret-back archive-home" href="/" aria-label="Go to the home page">
+                <i class="bi bi-house-door" aria-hidden="true"></i>
+                <span>Home</span>
+            </a>
         </div>
     </header>
 
-    <main class="my-5" id="main">
-        <div class="container d-flex w-100 mb-5 p-4 mx-auto flex-column">
-            <div class="d-inline-block mt-md-3">
-                <h1 class="fw-bold text-danger"><i class="bi bi-file-earmark-pdf"></i><br />PDF Files Download</h1>
-                <p>
-                    So you want to download the PDF files huh? Well, you're in luck! I've made a few PDF files for you
-                    to download and read at your own pace.
-                    Please note that these PDF files are made by me and my friends and are not official lecture notes.
-                    They are just my own notes that I've made for myself.
-                    I am not responsible for any mistakes or errors in the PDF files. (Let's be honest, unless you're a
-                    genius, there will be mistakes in the PDF files.)
-                    Do not use these files solely for your studies, and do not bring these files to exams. You should
-                    still attend the lectures and do your own research.
-                </p>
-                <p>
-                    Only files from first semester of second year to first semester of fourth year are available for
-                    download.
-                    Once you've downloaded the files, you can read them on your computer, tablet, or phone.
-                    You can also print them out if you want to. I recommend you to print them out on A4 paper.
-                </p>
-                <p>
-                    Remark: <span class="text-danger fw-bold">ANY USE OF THESE FILES FOR ANY PURPOSE OTHER THAN PERSONAL
-                        USE IS STRICTLY PROHIBITED IN EVERY CIRCUMSTANCES.</span>
-                    These files are provided for free, no money is being made. The only reason I'm providing these files
-                    is to help my fellow students.
-                    [Creative Commons License: <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/"
-                        class="link-danger" target="_blank">CC BY-NC-ND 4.0</a>]
-                </p>
-            </div>
-            <a href="#pdf-list" target="_self">
-                <h3 class="fw-bold text-danger">Files List</h3>
-            </a>
+    <main id="main" class="secret-main">
+        <div class="secret-stage archive-stage">
+            <div class="secret-stage__content archive-stage__content">
+                <article class="archive-content">
+                    <header class="archive-introduction">
+                        <p class="secret-kicker">Secret archive / Documents</p>
+                        <h1>PDF Files<br>Download</h1>
+                        <p>
+                            Only files from first semester of second year to first semester of fourth year are available
+                            for download. Please note that these files are not official lecture notes and just my own
+                            notes I made
+                            for myself and my friends. I am not responsible for any mistakes or errors in the PDF files.
+                            (Let's be honest, unless you're a genius, there will be mistakes in the PDF files.)
+                            Do not use these files solely for your studies, and do not bring these files to exams.
+                            You should still attend the lectures and do your own research.
+                        </p>
+                        <p class="archive-notice">
+                            <strong>ANY USE FOR ANY PURPOSE OTHER THAN PERSONAL USE IS STRICTLY PROHIBITED.</strong>
+                            These files are provided for free, no money is being made. Some of the files are copyrighted
+                            by the original authors, and I do not own the rights to them.
 
-            <!-- Filter Section -->
-            <div class="filter-section mb-4">
-                <div class="filter-header" id="filterHeader">
-                    <div>
-                        <h5 class="fw-bold text-danger mb-0">
-                            <i class="bi bi-tags"></i> Filter by Tags
-                            <span class="filter-counter ms-2 text-muted" id="filterCounter"></span>
-                        </h5>
-                    </div>
-                    <i class="bi bi-chevron-down collapse-icon" id="collapseIcon"></i>
-                </div>
-                <div class="filter-content" id="filterContent">
-                    <div class="d-flex align-items-center gap-3 mb-3">
-                        <div class="logic-toggle" id="logicToggle">
-                            <span class="logic-option active" data-logic="and">Restrictive (AND)</span>
-                            <span class="logic-option" data-logic="or">Inclusive (OR)</span>
+                            [Creative Commons License:
+                            <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank"
+                                rel="noopener noreferrer">CC BY-NC-ND 4.0</a>]
+                        </p>
+                        <a class="archive-jump" href="#pdf-library-heading">Browse files&nbsp;<i
+                                class="bi bi-arrow-down"></i></a>
+                    </header>
+
+                    <section class="archive-library" aria-labelledby="pdf-library-heading">
+                        <div class="archive-section-heading">
+                            <p class="secret-kicker">Available material</p>
+                            <h2 id="pdf-library-heading">Files List</h2>
                         </div>
-                        <button class="btn btn-outline-secondary btn-sm rounded-pill" id="clearAllTags">
-                            <i class="bi bi-arrow-clockwise"></i> Reset Filter
-                        </button>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2" id="tagFilters">
-                        <!-- Tag filter buttons will be populated by JavaScript -->
-                    </div>
-                </div>
+
+                        <div class="filter-section">
+                            <div class="filter-header" id="filterHeader">
+                                <div>
+                                    <h5>
+                                        <i class="bi bi-tags" aria-hidden="true"></i>
+                                        Filter by tags
+                                        <span class="filter-counter" id="filterCounter"></span>
+                                    </h5>
+                                </div>
+                                <i class="bi bi-chevron-down collapse-icon" id="collapseIcon" aria-hidden="true"></i>
+                            </div>
+                            <div class="filter-content" id="filterContent">
+                                <div class="archive-filter-actions">
+                                    <div class="logic-toggle" id="logicToggle">
+                                        <span class="logic-option active" data-logic="and">Restrictive (AND)</span>
+                                        <span class="logic-option" data-logic="or">Inclusive (OR)</span>
+                                    </div>
+                                    <button id="clearAllTags" type="button">
+                                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                                        Reset filter
+                                    </button>
+                                </div>
+                                <div class="archive-tag-filters" id="tagFilters">
+                                    <!-- Tag filter buttons are populated by JavaScript. -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="pdf-list"></div>
+                    </section>
+                </article>
             </div>
 
-            <div id="pdf-list" class="mb-4">
+            <div class="secret-kinetic" aria-hidden="true">
+                <span class="secret-kinetic__bar secret-kinetic__bar--one"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--two"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--three"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--four"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--five"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--six"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--seven"></span>
             </div>
-            <div id="end" class="pb-5"></div>
         </div>
     </main>
 
-    <!-- Sticky footer -->
-    <footer class="footer bg-dark">
-        <div class="container d-flex flex-row justify-content-between p-2">
-            <span class="text-white small" id="copyright"></span>
-            <span class="text-white-50 small" id="time">Getting time...</span>
+    <footer class="footer secret-footer archive-footer">
+        <div class="secret-footer__inner">
+            <span id="copyright"></span>
+            <span id="time">Getting time...</span>
         </div>
     </footer>
-
 </body>
 
 </html>

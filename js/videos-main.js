@@ -4,21 +4,20 @@ function createVideoList(video) {
   video.tag.forEach((tag, index) => {
     tags += `<span class="badge rounded-pill text-bg-${tagColor[tagPriority.indexOf(tag)]} fw-normal ${index !== 0 ? "d-none d-md-inline" : "d-inline"}">${tag}</span>&MediumSpace;`;
   });
-  return `<li class="list-group-item">
-        <div class="d-flex flex-row justify-content-between">
-            <span class="${video.path === "#" ? "text-strikethrough" : ""}">
-                <a href="${video.path}" target="_blank" rel="noopener noreferrer" class="${video.path === "#" ? "disabled" : ""}">
-                <i class="bi bi-play-circle"></i>&MediumSpace;${video.code + " " + video.videoName}
-                </a>
+  return `<li class="archive-item">
+        <a href="${video.path}" target="_blank" rel="noopener noreferrer" class="archive-item__link ${video.path === "#" ? "disabled text-strikethrough" : ""}">
+            <span class="archive-item__icon" aria-hidden="true"><i class="bi bi-play-circle"></i></span>
+            <span class="archive-item__copy">
+                <span class="archive-item__code">${video.code}</span>
+                <span class="archive-item__title">${video.videoName}</span>
             </span>
-            <span>
-                ${tags}
-            </span>
-        </div>
+            <i class="bi bi-arrow-up-right archive-item__arrow" aria-hidden="true"></i>
+        </a>
+        <span class="archive-item__tags">${tags}</span>
     </li>`;
 }
 
-function createMainCard(videoList) {
+function createMainCard(videoList, index) {
   videoList.list.sort((a, b) => {
     if (a.code < b.code) return -1;
     else if (a.code > b.code) return 1;
@@ -29,16 +28,23 @@ function createMainCard(videoList) {
       else return 0;
     }
   });
-  return `<div class="container border p-3 mb-3 rounded">
-        <a href="#${videoList.id}" target="_self"><h5 class="text-danger" id="${videoList.id}">${videoList.title}</h5></a>
-        <p class="mb-2">
-            <a href="${videoList.midterm}" target="_blank"><i class="bi bi-film"></i>&MediumSpace;Midterm Full Playlist</a><br/>
-            ${videoList.final ? `<a href="${videoList.final}" target="_blank"><i class="bi bi-film"></i>&MediumSpace;Final Full Playlist</a>` : ""}
-        </p>
-        <ul class="list-group list-group-flush">
+  const videoCount = videoList.list.length;
+  return `<section class="archive-period" style="--archive-delay: ${230 + index * 65}ms">
+        <header class="archive-period__header">
+            <div>
+                <p class="archive-period__eyebrow">Year / term</p>
+                <a href="#${videoList.id}" target="_self"><h3 id="${videoList.id}">${videoList.title}</h3></a>
+            </div>
+            <span class="archive-period__count">${videoCount} ${videoCount === 1 ? "video" : "videos"}</span>
+        </header>
+        <nav class="archive-playlists" aria-label="${videoList.title} playlists">
+            <a href="${videoList.midterm}" target="_blank" rel="noopener noreferrer"><i class="bi bi-collection-play"></i><span>Midterm playlist</span></a>
+            ${videoList.final ? `<a href="${videoList.final}" target="_blank" rel="noopener noreferrer"><i class="bi bi-collection-play"></i><span>Final playlist</span></a>` : ""}
+        </nav>
+        <ul class="archive-items">
             ${videoList.list.map(createVideoList).join("")}
         </ul>
-    </div>`;
+    </section>`;
 }
 function contentLoad() {
   const videoList = document.getElementById("video-list");
