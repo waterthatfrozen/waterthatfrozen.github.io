@@ -67,7 +67,7 @@
                             <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank"
                                 rel="noopener noreferrer">CC BY-NC-ND 4.0</a>]
                         </p>
-                        <a class="archive-jump" href="#video-list">Browse videos&nbsp;<i
+                        <a class="archive-jump" href="#video-library-heading">Browse videos&nbsp;<i
                                 class="bi bi-arrow-down"></i></a>
                     </header>
 
@@ -76,6 +76,35 @@
                             <p class="secret-kicker">Available material</p>
                             <h2 id="video-library-heading">Videos List</h2>
                         </div>
+
+                        <div class="filter-section">
+                            <div class="filter-header" id="filterHeader">
+                                <div>
+                                    <h5>
+                                        <i class="bi bi-tags" aria-hidden="true"></i>
+                                        Filter by tags
+                                        <span class="filter-counter" id="filterCounter"></span>
+                                    </h5>
+                                </div>
+                                <i class="bi bi-chevron-down collapse-icon" id="collapseIcon" aria-hidden="true"></i>
+                            </div>
+                            <div class="filter-content" id="filterContent">
+                                <div class="archive-filter-actions">
+                                    <div class="logic-toggle" id="logicToggle">
+                                        <span class="logic-option active" data-logic="and">Restrictive (AND)</span>
+                                        <span class="logic-option" data-logic="or">Inclusive (OR)</span>
+                                    </div>
+                                    <button id="clearAllTags" type="button">
+                                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                                        Reset filter
+                                    </button>
+                                </div>
+                                <div class="archive-tag-filters" id="tagFilters">
+                                    <!-- Tag filter buttons are populated by JavaScript. -->
+                                </div>
+                            </div>
+                        </div>
+
                         <div id="video-list"></div>
                     </section>
                 </article>

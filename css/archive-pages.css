@@ -14,9 +14,9 @@
     padding: clamp(7.5rem, 14vh, 9rem) clamp(2.5rem, 5vw, 5rem) 7rem;
 }
 
-.archive-page--pdf .archive-content { padding-top: 0; }
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-content { padding-top: 0; }
 
-.archive-page--pdf .archive-introduction {
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-introduction {
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -83,6 +83,7 @@
 }
 
 .archive-library {
+    min-height: 100svh;
     margin-top: clamp(4rem, 9vh, 7rem);
     scroll-margin-top: 5rem;
 }
@@ -251,7 +252,7 @@ body.secret-page .archive-header.is-scrolled {
 
 .archive-item:last-child { border-bottom: 0; }
 .archive-item:hover { background: rgba(255, 255, 255, 0.07); }
-.archive-page .file-item.filtered-out { display: none; }
+.archive-page :is(.file-item, .video-item).filtered-out { display: none !important; }
 
 .archive-item__link {
     display: grid;
@@ -339,14 +340,14 @@ body.secret-page .archive-header.is-scrolled {
 .archive-item__tags .text-bg-purple { color: #fff !important; background: #8661d1 !important; }
 .archive-item__tags .text-bg-secondary { color: #fff !important; background: #766d78 !important; }
 
-/* PDF files become compact cards while each year/term remains its own group. */
-.archive-page--pdf .archive-items {
+/* Archive entries become compact cards while each year/term remains its own group. */
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-items {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
     padding: 1rem;
 }
 
-.archive-page--pdf .archive-item {
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item {
     display: flex;
     align-items: stretch;
     min-height: 6.75rem;
@@ -363,44 +364,44 @@ body.secret-page .archive-header.is-scrolled {
         transform 180ms ease;
 }
 
-.archive-page--pdf .archive-item__link,
-.archive-page--pdf .archive-item__icon,
-.archive-page--pdf .archive-item__code {
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item__link,
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item__icon,
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item__code {
     transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
 }
 
-.archive-page--pdf .archive-item:hover,
-.archive-page--pdf .archive-item:focus-within {
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item:hover,
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item:focus-within {
     border-color: var(--secret-white);
     background: var(--secret-white);
     box-shadow: 0 0.65rem 1.5rem rgba(63, 3, 16, 0.2);
     transform: translateY(-0.12rem);
 }
 
-.archive-page--pdf .archive-item:hover .archive-item__link,
-.archive-page--pdf .archive-item:focus-within .archive-item__link {
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item:hover .archive-item__link,
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item:focus-within .archive-item__link {
     color: var(--secret-primary) !important;
 }
 
-.archive-page--pdf .archive-item:hover .archive-item__code,
-.archive-page--pdf .archive-item:focus-within .archive-item__code {
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item:hover .archive-item__code,
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item:focus-within .archive-item__code {
     color: rgba(103, 16, 31, 0.68);
 }
 
-.archive-page--pdf .archive-item:hover .archive-item__icon,
-.archive-page--pdf .archive-item:focus-within .archive-item__icon {
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item:hover .archive-item__icon,
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item:focus-within .archive-item__icon {
     border-color: rgba(143, 24, 41, 0.26);
     color: var(--secret-primary);
     background: var(--secret-pale);
 }
 
-.archive-page--pdf .archive-item__link {
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item__link {
     grid-template-columns: var(--archive-item-icon-size) minmax(0, 1fr);
     align-items: start;
     min-height: 2.85rem;
 }
 
-.archive-page--pdf .archive-item__tags {
+.archive-page:is(.archive-page--pdf, .archive-page--video) .archive-item__tags {
     justify-content: flex-start;
     max-width: none;
     margin-top: auto;
@@ -438,7 +439,7 @@ body.secret-page .archive-header.is-scrolled {
     background: var(--secret-white);
 }
 
-/* Preserve the PDF filter behavior while restyling its controls. */
+/* Preserve the archive filter behavior while restyling its controls. */
 .archive-page .filter-section {
     margin: 0 0 1.25rem !important;
     padding: 0 !important;
@@ -643,7 +644,9 @@ body.secret-page .archive-header.is-scrolled {
         padding-inline: clamp(2rem, 5vw, 3.5rem);
     }
 
-    .archive-page--pdf .archive-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .archive-page:is(.archive-page--pdf, .archive-page--video) .archive-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 699.98px) {
@@ -654,7 +657,9 @@ body.secret-page .archive-header.is-scrolled {
 
     .archive-page h1 { font-size: clamp(3.7rem, 12vw, 5.6rem); }
 
-    .archive-page--pdf .archive-items { grid-template-columns: 1fr; }
+    .archive-page:is(.archive-page--pdf, .archive-page--video) .archive-items {
+        grid-template-columns: 1fr;
+    }
 
     .archive-item { grid-template-columns: 1fr; gap: 0; padding-block: 0.7rem; }
     .archive-item__link { min-height: 3.8rem; }
@@ -675,9 +680,9 @@ body.secret-page .archive-header.is-scrolled {
         padding: 8rem 1.35rem 6rem;
     }
 
-    .archive-page--pdf .archive-content { padding-top: 0; }
+    .archive-page:is(.archive-page--pdf, .archive-page--video) .archive-content { padding-top: 0; }
 
-    .archive-page--pdf .archive-introduction {
+    .archive-page:is(.archive-page--pdf, .archive-page--video) .archive-introduction {
         min-height: 100svh;
         padding: 8rem 1.35rem 6rem;
     }
