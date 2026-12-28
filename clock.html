@@ -55,6 +55,14 @@
                 title="Toggle light or dark mode">
                 <i class="bi bi-moon-stars" aria-hidden="true"></i>
             </button>
+            <button class="clock-control" id="clock-bars-toggle" type="button" aria-label="Pause decorative bars"
+                title="Toggle decorative bar animation">
+                <i class="bi bi-pause" aria-hidden="true"></i>
+            </button>
+            <button class="clock-control" id="clock-tick-toggle" type="button" aria-label="Disable clock digit animation"
+                title="Toggle clock digit animation">
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+            </button>
             <button class="clock-control" id="clock-seconds-toggle" type="button" aria-label="Hide seconds"
                 title="Toggle seconds">
                 <i class="bi bi-stopwatch" aria-hidden="true"></i>
@@ -82,7 +90,7 @@
                             </span>
                             <span class="clock-location__meta">
                                 <span class="clock-location__offset" id="zone-offset"></span>
-                                <span>&nbsp;/&nbsp;</span>
+                                <span class="clock-location__divider" aria-hidden="true">/</span>
                                 <span class="clock-location__dst" id="zone-dst"></span>
                             </span>
                         </header>
@@ -107,7 +115,7 @@
                             </span>
                             <span class="clock-location__meta">
                                 <span class="clock-location__offset" id="zone2-offset"></span>
-                                <span>&nbsp;/&nbsp;</span>
+                                <span class="clock-location__divider" aria-hidden="true">/</span>
                                 <span class="clock-location__dst" id="zone2-dst"></span>
                             </span>
                         </header>

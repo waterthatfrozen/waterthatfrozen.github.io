@@ -31,6 +31,15 @@ select1.value = selectedZoneKey;
 select2.value = selectedZone2Key;
 
 function updateZoneUrl(primary, secondary) {
+  try {
+    const currentMode = selectedZone2 ? "dual" : "single";
+    const nextMode = secondary ? "dual" : "single";
+    if (currentMode === nextMode) {
+      sessionStorage.setItem("paphana-clock-skip-next-entrance", "true");
+    }
+  } catch (_error) {
+    // Replaying the entrance is harmless when session storage is unavailable.
+  }
   const params = new URLSearchParams(window.location.search);
   params.set("zone", primary);
   if (secondary) params.set("zone2", secondary);
@@ -200,8 +209,13 @@ let temperatureUnit =
 let clockTheme =
   storage.get("paphana-clock-theme", "light") === "dark" ? "dark" : "light";
 let showSeconds = storage.get("paphana-clock-seconds", "show") !== "hide";
+let animateBars = storage.get("paphana-clock-bars-animation", "on") !== "off";
+let animateClockTicks =
+  storage.get("paphana-clock-tick-animation", "on") !== "off";
 
 const themeToggle = document.getElementById("clock-theme-toggle");
+const barsToggle = document.getElementById("clock-bars-toggle");
+const tickToggle = document.getElementById("clock-tick-toggle");
 const secondsToggle = document.getElementById("clock-seconds-toggle");
 const formatToggle = document.getElementById("clock-format-toggle");
 const unitToggle = document.getElementById("clock-unit-toggle");
@@ -223,6 +237,25 @@ function renderThemeControl() {
 }
 
 function renderPreferenceControls() {
+  document.body.classList.toggle("clock-bars-paused", !animateBars);
+  barsToggle.innerHTML = animateBars
+    ? '<i class="bi bi-pause" aria-hidden="true"></i>'
+    : '<i class="bi bi-play-fill" aria-hidden="true"></i>';
+  barsToggle.setAttribute(
+    "aria-label",
+    animateBars ? "Pause decorative bars" : "Animate decorative bars",
+  );
+  barsToggle.setAttribute("aria-pressed", String(animateBars));
+  tickToggle.innerHTML = animateClockTicks
+    ? '<i class="bi bi-arrow-repeat" aria-hidden="true"></i>'
+    : '<i class="bi bi-dash-circle" aria-hidden="true"></i>';
+  tickToggle.setAttribute(
+    "aria-label",
+    animateClockTicks
+      ? "Disable clock digit animation"
+      : "Enable clock digit animation",
+  );
+  tickToggle.setAttribute("aria-pressed", String(animateClockTicks));
   document.getElementById("clock-format-label").textContent = useTwelveHour
     ? "12"
     : "24";
@@ -261,6 +294,21 @@ themeToggle.addEventListener("click", () => {
   clockTheme = clockTheme === "dark" ? "light" : "dark";
   storage.set("paphana-clock-theme", clockTheme);
   renderThemeControl();
+});
+
+barsToggle.addEventListener("click", () => {
+  animateBars = !animateBars;
+  storage.set("paphana-clock-bars-animation", animateBars ? "on" : "off");
+  renderPreferenceControls();
+});
+
+tickToggle.addEventListener("click", () => {
+  animateClockTicks = !animateClockTicks;
+  storage.set(
+    "paphana-clock-tick-animation",
+    animateClockTicks ? "on" : "off",
+  );
+  renderPreferenceControls();
 });
 
 secondsToggle.addEventListener("click", () => {
@@ -318,7 +366,7 @@ const solarTimes = {
 
 function animateClockBox(element, previousValue, nextValue) {
   if (previousValue === nextValue) return;
-  if (previousValue === null) {
+  if (previousValue === null || !animateClockTicks) {
     element.textContent = nextValue;
     return;
   }
@@ -515,6 +563,13 @@ function renderWeather() {
   }
 }
 
+function playWeatherEntrance() {
+  const weatherColumn = document.querySelector(".clock-weather-column");
+  weatherColumn.classList.remove("is-weather-loaded");
+  void weatherColumn.offsetWidth;
+  weatherColumn.classList.add("is-weather-loaded");
+}
+
 function weatherUrl(zone, fields) {
   return (
     `https://api.open-meteo.com/v1/forecast?latitude=${zone.lat}&longitude=${zone.long}` +
@@ -594,6 +649,7 @@ async function fetchWeather() {
     }
     renderWeatherUpdatedTime();
     renderWeather();
+    playWeatherEntrance();
     setClock();
   } catch (error) {
     console.error("Weather Error:", error);
@@ -605,15 +661,10 @@ async function fetchWeather() {
 fetchWeather();
 setInterval(fetchWeather, 60 * 60 * 1000);
 
-const currentClockMode = selectedZone2 ? "dual" : "single";
 let shouldPlayEntrance = true;
 try {
-  const previousClockMode = sessionStorage.getItem(
-    "paphana-clock-animation-mode",
-  );
-  shouldPlayEntrance =
-    previousClockMode === null || previousClockMode !== currentClockMode;
-  sessionStorage.setItem("paphana-clock-animation-mode", currentClockMode);
+  shouldPlayEntrance = sessionStorage.getItem("paphana-clock-skip-next-entrance") !== "true";
+  sessionStorage.removeItem("paphana-clock-skip-next-entrance");
 } catch (_error) {
   // Play the animation when session storage is unavailable.
 }

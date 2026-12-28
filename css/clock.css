@@ -192,6 +192,10 @@ select {
     gap: 0.4rem;
 }
 
+.clock-location__offset:empty + .clock-location__divider {
+    display: none;
+}
+
 .clock-location__dst,
 .clock-weather-heading span:last-child {
     color: var(--clock-muted);
@@ -324,6 +328,26 @@ select {
     opacity: 0.5;
 }
 
+.clock-weather-column.is-weather-loaded .weather-box {
+    animation: clock-weather-in 680ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.clock-weather-column.is-weather-loaded .weather-box:nth-child(2) { animation-delay: 55ms; }
+.clock-weather-column.is-weather-loaded .weather-box:nth-child(3) { animation-delay: 110ms; }
+.clock-weather-column.is-weather-loaded .weather-box:nth-child(4) { animation-delay: 165ms; }
+.clock-weather-column.is-weather-loaded .weather-box:nth-child(5) { animation-delay: 220ms; }
+
+@keyframes clock-weather-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+    to {
+        opacity: 0.5;
+        transform: translateY(0);
+    }
+}
+
 .weather-box--wide {
     grid-column: 1 / -1;
 }
@@ -433,6 +457,8 @@ select {
     border-radius: 999px;
     opacity: 0.34;
     mix-blend-mode: multiply;
+    animation: clock-bar-drift 6.8s cubic-bezier(0.42, 0, 0.58, 1) infinite alternate;
+    will-change: transform;
 }
 
 :root[data-theme="dark"] .clock-decoration__bar {
@@ -452,6 +478,8 @@ select {
     right: 0;
     height: 58%;
     background: var(--clock-bar-pink);
+    animation-delay: -4s;
+    animation-duration: 7.8s;
 }
 
 .clock-decoration__bar--three {
@@ -459,6 +487,8 @@ select {
     left: 0;
     height: 52%;
     background: var(--clock-bar-cream);
+    animation-delay: -7s;
+    animation-duration: 9s;
 }
 
 .clock-decoration__bar--four {
@@ -466,6 +496,17 @@ select {
     bottom: -25%;
     height: 48%;
     background: var(--clock-bar-deep);
+    animation-delay: -2s;
+    animation-duration: 7.2s;
+}
+
+@keyframes clock-bar-drift {
+    from { transform: translateY(-1.35rem); }
+    to { transform: translateY(1.35rem); }
+}
+
+.clock-page.clock-bars-paused .clock-decoration__bar {
+    animation-play-state: paused;
 }
 
 .clock-page.site-ready .clock-time-column,
