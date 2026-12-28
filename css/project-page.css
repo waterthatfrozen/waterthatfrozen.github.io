@@ -39,34 +39,7 @@
 }
 
 .project-page .project-timeline__links a {
-    position: relative;
-    display: inline-block;
     color: #fff !important;
-    text-decoration: none !important;
-    transition: color 180ms ease;
-}
-
-.project-page .project-timeline__links a::after {
-    position: absolute;
-    right: 0;
-    bottom: 0.08em;
-    left: 0;
-    height: 2px;
-    content: "";
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 180ms ease;
-}
-
-.project-page .project-timeline__links a:hover,
-.project-page .project-timeline__links a:focus-visible {
-    color: var(--project-link-hover) !important;
-}
-
-.project-page .project-timeline__links a:hover::after,
-.project-page .project-timeline__links a:focus-visible::after {
-    transform: scaleX(1);
 }
 
 .project-page #profile-guide-content {
@@ -85,11 +58,5 @@
 @media (max-width: 599.98px) {
     .project-page .project-list {
         padding-block: 3.25rem !important;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .project-page .project-timeline__links a::after {
-        transition: none;
     }
 }

@@ -28,17 +28,6 @@ a {
     scroll-margin-top: 6em;
 }
 
-p>a, h5>a, h6>a, span>a {
-    text-decoration: underline dotted 1px;
-    text-underline-offset: 3px;
-    color: #222;
-    scroll-margin-top: 6em;
-}
-
-p>a:hover, h5>a:hover, h6>a:hover, span>a:hover, li>a:hover, div>a:hover {
-    color: var(--primary);
-}
-
 div{
     scroll-margin-top: 6em;
 }
@@ -943,27 +932,52 @@ p {
     color: var(--ink-soft);
 }
 
-a,
-p > a,
-h5 > a,
-h6 > a,
-span > a {
+a:not(:where(.home-shortcut, .contact-card, .graduation-card, .gallery-album, .gallery-album__link, .archive-item__link, .archive-jump, .secret-back, .content-nav-button, .clock-control, .profile-explore, .utility-action, .course-toggle, .icon-text-link, #profile-guide-top, .content-site-nav a, #profile-guide-content a, .archive-period__header a, .archive-playlists a, .secret-resources a, .footer a, .home-footer__inner a, .content-footer a)) {
     color: inherit;
-    text-decoration-color: color-mix(in srgb, var(--primary) 52%, transparent);
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
-    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: left calc(100% - 0.1em);
+    background-size: 0% 1.5px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: text-decoration-color 180ms ease, background-size 180ms ease;
 }
 
-a:hover,
-p > a:hover,
-h5 > a:hover,
-h6 > a:hover,
-span > a:hover,
-li > a:hover,
-div > a:hover {
-    color: var(--accent-strong);
-    text-decoration-color: currentColor;
+a:not(:where(.home-shortcut, .contact-card, .graduation-card, .gallery-album, .gallery-album__link, .archive-item__link, .archive-jump, .secret-back, .content-nav-button, .clock-control, .profile-explore, .utility-action, .course-toggle, .icon-text-link, #profile-guide-top, .content-site-nav a, #profile-guide-content a, .archive-period__header a, .archive-playlists a, .secret-resources a, .footer a, .home-footer__inner a, .content-footer a)):hover,
+a:not(:where(.home-shortcut, .contact-card, .graduation-card, .gallery-album, .gallery-album__link, .archive-item__link, .archive-jump, .secret-back, .content-nav-button, .clock-control, .profile-explore, .utility-action, .course-toggle, .icon-text-link, #profile-guide-top, .content-site-nav a, #profile-guide-content a, .archive-period__header a, .archive-playlists a, .secret-resources a, .footer a, .home-footer__inner a, .content-footer a)):focus-visible {
+    text-decoration-color: transparent;
+    background-size: 100% 1.5px;
+}
+
+.icon-text-link {
+    text-decoration: none !important;
+    background-image: none !important;
+}
+
+.icon-text-link__label {
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: left calc(100% - 0.1em);
+    background-size: 0% 1.5px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: text-decoration-color 180ms ease, background-size 180ms ease;
+}
+
+.icon-text-link:hover .icon-text-link__label,
+.icon-text-link:focus-visible .icon-text-link__label {
+    text-decoration-color: transparent;
+    background-size: 100% 1.5px;
 }
 
 h1,

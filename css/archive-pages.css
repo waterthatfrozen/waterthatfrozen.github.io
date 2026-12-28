@@ -51,6 +51,14 @@
     text-underline-offset: 0.18em;
 }
 
+.archive-introduction a:hover,
+.archive-introduction a:focus-visible,
+.archive-library a:hover,
+.archive-library a:focus-visible {
+    text-decoration-color: transparent;
+    background-size: 100% 1.5px;
+}
+
 .archive-notice {
     padding: 1rem 1.1rem;
     border-left: 0.25rem solid var(--secret-warm);
