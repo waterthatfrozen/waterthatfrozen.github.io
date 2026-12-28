@@ -24,6 +24,39 @@ function updateThumbnailOrientation(imageElement, sourceImage = imageElement) {
 
     container.classList.toggle('image-container--portrait',
         sourceImage.naturalHeight > sourceImage.naturalWidth);
+    scheduleBentoLayout();
+}
+
+let bentoLayoutFrame = 0;
+
+function layoutBentoGrid() {
+    const grid = document.getElementById('image-grid');
+    if (!grid) return;
+
+    const items = [...grid.querySelectorAll('.gallery-view-item')];
+    const styles = window.getComputedStyle(grid);
+    const rowHeight = parseFloat(styles.gridAutoRows);
+    const rowGap = parseFloat(styles.rowGap);
+
+    if (!rowHeight || Number.isNaN(rowGap)) return;
+
+    items.forEach((item) => {
+        item.style.gridRowEnd = 'auto';
+    });
+
+    items.forEach((item) => {
+        const image = item.querySelector('.image-container');
+        if (!image) return;
+
+        const span = Math.ceil((image.getBoundingClientRect().height + rowGap) /
+            (rowHeight + rowGap));
+        item.style.gridRowEnd = `span ${span}`;
+    });
+}
+
+function scheduleBentoLayout() {
+    window.cancelAnimationFrame(bentoLayoutFrame);
+    bentoLayoutFrame = window.requestAnimationFrame(layoutBentoGrid);
 }
 
 // Modal state management
@@ -373,11 +406,46 @@ function contentLoad(){
 
     // Set album description
     const albumDescription = document.getElementById("album-description");
-    albumDescription.innerHTML = currentAlbum.description;
+    albumDescription.textContent = currentAlbum.description;
+
+    const albumDetails = document.getElementById("album-details");
+    const albumDateField = document.getElementById("album-date-field");
+    const albumDate = document.getElementById("album-date");
+    const date = typeof currentAlbum.date === "string" ? currentAlbum.date.trim() : "";
+    albumDate.textContent = date;
+    albumDateField.hidden = !date;
+
+    const albumLocationField = document.getElementById("album-location-field");
+    const albumLocations = document.getElementById("album-locations");
+    const locations = (Array.isArray(currentAlbum.locations) ? currentAlbum.locations : [])
+        .map((location) => typeof location === "string"
+            ? { name: location, googleMapsUrl: null }
+            : location)
+        .filter((location) => location?.name?.trim());
+
+    albumLocations.replaceChildren(...locations.map((location) => {
+        const item = document.createElement("li");
+        const label = location.googleMapsUrl
+            ? document.createElement("a")
+            : document.createElement("span");
+
+        label.textContent = location.name;
+        if (location.googleMapsUrl) {
+            label.href = location.googleMapsUrl;
+            label.target = "_blank";
+            label.rel = "noopener noreferrer";
+        }
+
+        item.append(label);
+        return item;
+    }));
+    albumLocationField.hidden = locations.length === 0;
+    albumDetails.hidden = !date && locations.length === 0;
 
     // Create image box
     const imageGridContainer = document.getElementById("image-grid");
     imageGridContainer.innerHTML = createImageBoxes(currentAlbum);
+    scheduleBentoLayout();
 
     // Initialize lazy loading after images are created
     setTimeout(() => {
@@ -408,3 +476,4 @@ window.onload = contentLoad;
 
 // listen for hash change
 window.addEventListener("hashchange", hashchange);
+window.addEventListener("resize", scheduleBentoLayout);

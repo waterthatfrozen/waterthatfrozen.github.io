@@ -24,7 +24,7 @@
     text-wrap: balance;
 }
 
-.gallery-view-heading p {
+.gallery-view-heading > p {
     max-width: 58rem;
     margin: 0;
     color: color-mix(in srgb, #fff 88%, var(--primary)) !important;
@@ -32,9 +32,87 @@
     line-height: 1.55;
 }
 
+.gallery-view-details {
+    display: grid;
+    max-width: 58rem;
+    margin-top: 1rem;
+    gap: 0.35rem;
+    color: color-mix(in srgb, #fff 84%, var(--primary));
+    font-size: clamp(0.82rem, 1vw, 0.95rem);
+    line-height: 1.45;
+}
+
+.gallery-view-details[hidden],
+.gallery-view-details [hidden] {
+    display: none;
+}
+
+.gallery-view-details p,
+.gallery-view-location {
+    margin: 0;
+}
+
+.gallery-view-details strong {
+    color: #fff;
+}
+
+.gallery-view-details :is(p, ul, li, strong, span, a) {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.gallery-view-location {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.35rem;
+}
+
+.gallery-view-location ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    gap: 0.15rem;
+    list-style: none;
+}
+
+.gallery-view-location a {
+    position: relative;
+    display: inline-block;
+    color: inherit !important;
+    text-decoration: none !important;
+    transition: color 180ms ease;
+}
+
+.gallery-view-location a::after {
+    position: absolute;
+    right: 0;
+    bottom: -0.08rem;
+    left: 0;
+    height: 1px;
+    content: "";
+    background: currentColor;
+    opacity: 0.7;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms ease;
+}
+
+.gallery-view-location a:hover,
+.gallery-view-location a:focus-visible {
+    color: #fff !important;
+}
+
+.gallery-view-location a:hover::after,
+.gallery-view-location a:focus-visible::after {
+    transform: scaleX(1);
+}
+
 .gallery-view-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    grid-auto-rows: 0.5rem;
     align-items: start;
     gap: clamp(0.65rem, 1.25vw, 1rem);
     width: 100%;
@@ -42,6 +120,7 @@
 
 .gallery-view-item {
     min-width: 0;
+    align-self: start;
 }
 
 .gallery-view-page .image-container {
