@@ -137,6 +137,28 @@ select {
     place-items: center;
 }
 
+.clock-footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 90;
+    color: var(--clock-muted);
+    background: transparent;
+    pointer-events: none;
+}
+
+.clock-footer__inner {
+    display: flex;
+    width: 100%;
+    min-height: 4.4rem;
+    padding: 1rem clamp(1rem, 3vw, 2.5rem) max(1rem, env(safe-area-inset-bottom));
+    align-items: flex-end;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.72rem;
+}
+
 .clock-content {
     width: min(100%, 76rem);
 }
@@ -512,12 +534,14 @@ select {
 .clock-page.site-ready .clock-time-column,
 .clock-page.site-ready .clock-weather-column,
 .clock-page.site-ready .zone-picker-compact,
+.clock-page.site-ready .clock-footer__inner,
 .clock-page.site-ready .clock-toolbar {
     animation: clock-content-in 680ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
 .clock-page.site-ready .clock-weather-column { animation-delay: 90ms; }
 .clock-page.site-ready .zone-picker-compact { animation-delay: 170ms; }
+.clock-page.site-ready .clock-footer__inner { animation-delay: 240ms; }
 
 @keyframes clock-content-in {
     from {
@@ -600,6 +624,11 @@ select {
     .clock-control {
         width: 2.25rem;
         min-height: 2.25rem;
+    }
+
+    .clock-footer__inner {
+        padding-inline: 0.75rem;
+        font-size: 0.66rem;
     }
 
     .weather-grid {

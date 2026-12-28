@@ -661,6 +661,13 @@ async function fetchWeather() {
 fetchWeather();
 setInterval(fetchWeather, 60 * 60 * 1000);
 
+function initializeFooter() {
+  const copyright = document.getElementById("copyright");
+  copyright.innerHTML = `&copy; ${new Date().getFullYear()} Paphana Yiwsiw`;
+}
+
+initializeFooter();
+
 let shouldPlayEntrance = true;
 try {
   shouldPlayEntrance = sessionStorage.getItem("paphana-clock-skip-next-entrance") !== "true";
