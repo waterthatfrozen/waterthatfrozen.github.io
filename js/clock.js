@@ -443,7 +443,7 @@ function isDaylight(date, timeZone, solar) {
   return nowMinute >= 360 && nowMinute < 1080;
 }
 
-function updateClock(clock, previous, zone, solar, showSeconds) {
+function updateClock(clock, previous, zone, solar) {
   const now = new Date();
   const parts = getClockParts(now, zone.timeZone);
   animateClockBox(clock.hour, previous.hour, parts.hour);
@@ -463,20 +463,13 @@ function updateClock(clock, previous, zone, solar, showSeconds) {
 }
 
 function setClock() {
-  updateClock(
-    primaryClock,
-    previousPrimary,
-    selectedZone,
-    solarTimes.primary,
-    showSeconds,
-  );
+  updateClock(primaryClock, previousPrimary, selectedZone, solarTimes.primary);
   if (selectedZone2)
     updateClock(
       secondaryClock,
       previousSecondary,
       selectedZone2,
       solarTimes.secondary,
-      showSeconds,
     );
 }
 
@@ -538,9 +531,6 @@ function renderWeather() {
     document.getElementById("weather-temp-1").innerHTML = formatTemperature(
       primaryWeather.temperature_2m,
     );
-    document.getElementById("temp-primary").innerHTML = formatTemperature(
-      primaryWeather.temperature_2m,
-    );
     document.getElementById("weather-feel-like").innerHTML =
       `Feels like ${formatTemperature(primaryWeather.apparent_temperature)}`;
     document.getElementById("weather-humidity").innerHTML =
@@ -551,13 +541,9 @@ function renderWeather() {
       `${primaryWeather.cloud_cover}<small>%</small>`;
     document.getElementById("weather-wind-speed").innerHTML =
       `${primaryWeather.wind_speed_10m} <small>km/h</small> @ ${windDirectionName(primaryWeather.wind_direction_10m)}`;
-    document.getElementById("weather-wind-direction").textContent = "";
   }
   if (secondaryWeather) {
     document.getElementById("weather-temp-2").innerHTML = formatTemperature(
-      secondaryWeather.temperature_2m,
-    );
-    document.getElementById("temp-secondary").innerHTML = formatTemperature(
       secondaryWeather.temperature_2m,
     );
   }
@@ -570,10 +556,10 @@ function playWeatherEntrance() {
   weatherColumn.classList.add("is-weather-loaded");
 }
 
-function weatherUrl(zone, fields) {
+function weatherUrl(zone) {
   return (
     `https://api.open-meteo.com/v1/forecast?latitude=${zone.lat}&longitude=${zone.long}` +
-    `&current=${fields}&daily=sunrise,sunset&timezone=${encodeURIComponent(zone.timeZone)}&forecast_days=1`
+    `&current=${CURRENT_WEATHER_FIELDS}&daily=sunrise,sunset&timezone=${encodeURIComponent(zone.timeZone)}&forecast_days=1`
   );
 }
 
@@ -617,7 +603,7 @@ async function getWeatherForZone(zone) {
   const cached = readWeatherCache(zone);
   if (cached) return cached;
 
-  const response = await fetch(weatherUrl(zone, CURRENT_WEATHER_FIELDS));
+  const response = await fetch(weatherUrl(zone));
   if (!response.ok)
     throw new Error(
       `Weather request failed for ${zone.zoneKey} (${response.status})`,

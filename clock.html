@@ -47,7 +47,7 @@
     </div>
 
     <header class="clock-toolbar" aria-label="Clock controls">
-        <a class="clock-control clock-control--home" href="/" aria-label="Go to the home page" title="Home">
+        <a class="clock-control" href="/" aria-label="Go to the home page" title="Home">
             <i class="bi bi-house-door" aria-hidden="true"></i>
         </a>
         <div class="clock-toolbar__settings">
@@ -81,8 +81,8 @@
     <main class="clock-main">
         <div class="clock-content">
             <div class="clock-layout">
-                <div id="clock-dual-wrapper" class="clock-time-column">
-                    <section id="clock1-section" class="clock-section" aria-label="Primary clock">
+                <div class="clock-time-column">
+                    <section class="clock-section" aria-label="Primary clock">
                         <header class="clock-location">
                             <span class="clock-location__name">
                                 <span class="noto-color-emoji-regular" id="zone-emoji"></span>
@@ -158,7 +158,6 @@
                         <div class="weather-box weather-box--wide">
                             <span class="weather-label"><i class="bi bi-wind"></i> Wind</span>
                             <strong id="weather-wind-speed">..</strong>
-                            <span class="weather-detail" id="weather-wind-direction">..</span>
                         </div>
                     </div>
                     <div id="temp-side" class="weather-grid weather-grid--dual display-none">
@@ -171,8 +170,6 @@
                             <strong id="weather-temp-2">..</strong>
                         </div>
                     </div>
-                    <span class="display-none" id="temp-primary"></span>
-                    <span class="display-none" id="temp-secondary"></span>
                 </aside>
             </div>
 

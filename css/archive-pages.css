@@ -181,16 +181,6 @@ body.secret-page .archive-header.is-scrolled {
     background: rgba(255, 255, 255, 0.1);
 }
 
-.archive-period__eyebrow {
-    margin: 0 0 0.4rem !important;
-    color: rgba(255, 255, 255, 0.5) !important;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 0.62rem !important;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-}
-
 .archive-period__header h3 {
     max-width: none;
     margin: 0;
@@ -213,8 +203,7 @@ body.secret-page .archive-header.is-scrolled {
 .archive-period__header a:hover h3,
 .archive-period__header a:focus-visible h3 { color: var(--secret-pale) !important; }
 
-.archive-period__meta,
-.archive-period__count {
+.archive-period__meta {
     display: flex;
     align-items: flex-end;
     flex-direction: column;
@@ -296,18 +285,6 @@ body.secret-page .archive-header.is-scrolled {
     font-weight: 700;
     line-height: 1.35;
     padding-bottom: 0.5rem;
-}
-
-.archive-item__arrow {
-    color: rgba(255, 255, 255, 0.42);
-    font-size: 0.82rem;
-    transition: color 180ms ease, transform 180ms ease;
-}
-
-.archive-item__link:hover .archive-item__arrow,
-.archive-item__link:focus-visible .archive-item__arrow {
-    color: var(--secret-white);
-    transform: translate(0.14rem, -0.14rem);
 }
 
 .archive-item__tags {
@@ -720,8 +697,7 @@ body.secret-page .archive-header.is-scrolled {
         flex-direction: column;
     }
 
-    .archive-period__meta,
-    .archive-period__count { align-items: flex-start; text-align: left; }
+    .archive-period__meta { align-items: flex-start; text-align: left; }
 
     .archive-item,
     .archive-period__header,
