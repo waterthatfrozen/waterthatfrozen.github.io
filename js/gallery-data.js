@@ -6,7 +6,7 @@ const galleryLandingItems = [
     name: "Thammasat University Graduation Ceremony and Rehearsals 2022-2023",
     href: "graduation.html",
     count: null,
-    date: "2022-2023",
+    date: "2025",
     icon: "bi-mortarboard-fill",
     pinned: true,
   },
@@ -18,6 +18,7 @@ const albums = [
   {
     id: 1,
     name: "My Playtime",
+    icon: "bi-camera-fill",
     pinned: true,
     description:
       "I took these photos during my free time. It was a random picture I took from the street, or maybe just a moment I wanted to capture. I hope you enjoy them. I will update this album with more photos in the future.",
@@ -31,6 +32,7 @@ const albums = [
   {
     id: 2,
     name: "74th Chula-Thammasat Traditional Football Match 2020",
+    icon: "bi-trophy-fill",
     description: `During my freshmen year, I was a staff in the Photo and PR department in this event. 
         It was a fun experience to work on an event in this scale. I learned a lot from this event, and I hope you do enjoy these photos. 
         Fun fact, this is the last event before the COVID-19 pandemic started and never held `,
@@ -49,6 +51,7 @@ const albums = [
   {
     id: 3,
     name: "SIIT Byenior 2022",
+    icon: "bi-stars",
     description:
       "A selected collection from my photos during SIIT Byenior 2022.",
     date: "January 8, 2022",
@@ -67,6 +70,7 @@ const albums = [
   {
     id: 4,
     name: "SIIT'30 First Meet Activity 2022",
+    icon: "bi-people-fill",
     description:
       "A selected collection from my photos during SIIT'30 First Meet Activity 2022. This is an activity for freshmen students to get to know each other and the seniors. I was a head staff in the photography team of 8 people for this event.",
     date: "March 27, 2022",
@@ -85,6 +89,7 @@ const albums = [
   {
     id: 5,
     name: "SIIT Insight Camp 2022",
+    icon: "bi-lightbulb-fill",
     description:
       "A selected collection from my photos during SIIT Insight Camp 2022. This is an open house event for high school students who are interested in studying at SIIT and engineering field. This edition was held for the first time after the COVID-19 pandemic, and it was a great success. I also helped design the key visual and graphics for this event, as well as a head staff in the photography team.",
     date: "March 13, 2022",
@@ -103,6 +108,7 @@ const albums = [
   {
     id: 6,
     name: "SIIT Leadership 2022",
+    icon: "bi-person-badge-fill",
     description:
       "A selected collection from my photos during SIIT Leadership 2022. This is an activity for freshmen students to learn about leadership skills and teamwork.",
     date: "April 9-10, 2022",
@@ -121,6 +127,7 @@ const albums = [
   {
     id: 7,
     name: "SIIT'31 First Meet Activity 2022",
+    icon: "bi-people-fill",
     description:
       "A selected collection from my photos during SIIT'31 First Meet Activity 2022. This is an activity for freshmen students to get to know each other and the seniors.",
     date: "August 14, 2022",
@@ -139,6 +146,7 @@ const albums = [
   {
     id: 8,
     name: "SIIT Insight Camp 2023",
+    icon: "bi-lightbulb-fill",
     description:
       "A selected collection from my photos during SIIT Insight Camp 2023. This is an open house event for high school students who are interested in studying at SIIT and engineering field.",
     date: "April 8-9, 2023",
@@ -157,6 +165,7 @@ const albums = [
   {
     id: 9,
     name: "Singapore Trip 2024 - Full trip",
+    icon: "bi-buildings",
     description:
       "A collection of photos from my trip to Singapore. This is a first solo trip for me.",
     date: "May 2-4, 2024",
@@ -197,6 +206,7 @@ const albums = [
       },
     ],
     basePath: "osaka2025-airport",
+    icon: "bi-airplane-fill",
     first: 1,
     last: 12,
     excluded: [],
@@ -215,6 +225,7 @@ const albums = [
       },
     ],
     basePath: "osaka2025-expo",
+    icon: "bi-globe",
     first: 1,
     last: 30,
     excluded: [],
@@ -222,6 +233,7 @@ const albums = [
   {
     id: 12,
     name: "Japan Trip 2025 - Osaka Castle",
+    icon: "bi-building",
     description:
       "A collection of photos from my trip to Osaka Castle, Osaka, Japan.",
     date: "May 4, 2025",
@@ -240,6 +252,7 @@ const albums = [
   {
     id: 13,
     name: "Japan Trip 2025 - Osaka Kaiyukan Aquarium",
+    icon: "bi-water",
     description:
       "A collection of photos from my trip to Osaka Kaiyukan Aquarium, Osaka, Japan. I love whale sharks, and this aquarium has one of the largest ones in the world. It was a great experience to see it up close.",
     date: "May 4, 2025",
@@ -258,6 +271,7 @@ const albums = [
   {
     id: 14,
     name: "Japan Trip 2025 - Universal Studio Japan",
+    icon: "bi-camera-reels-fill",
     description:
       "A collection of photos from my trip to Universal Studio Japan, Osaka, Japan.",
     date: "May 5, 2025",
@@ -276,6 +290,7 @@ const albums = [
   {
     id: 15,
     name: "Japan Trip 2025 - Tsurumi Ryokuchi Park",
+    icon: "bi-tree-fill",
     description:
       "A collection of photos from my trip to Tsurumi Ryokuchi Park, Osaka, Japan.",
     date: "May 7, 2025",
@@ -294,6 +309,7 @@ const albums = [
   {
     id: 16,
     name: "Japan Trip 2025 - Nara Park",
+    icon: "bi-tree-fill",
     description: "A collection of photos from my trip to Nara, Japan.",
     date: "May 7, 2025",
     locations: [
@@ -311,6 +327,7 @@ const albums = [
   {
     id: 17,
     name: "Japan Trip 2025 - Osaka City View",
+    icon: "bi-buildings-fill",
     description: "A collection of photos from my trip to Osaka, Japan.",
     date: "May 2-8, 2025",
     locations: [
@@ -347,6 +364,7 @@ const albums = [
   {
     id: 18,
     name: "Aom's Graduation Picture - 2025",
+    icon: "bi-person-bounding-box",
     description:
       "Congratulations Aom! She asked me to take her graduation pictures, and I was happy to do so.",
     date: "August 24, 2025",
@@ -375,6 +393,7 @@ const albums = [
   {
     id: 19,
     name: "Corgi in the Garden - Dog Cafe in Bangkok",
+    icon: "bi-heart-fill",
     description: "Lots of cute corgis.",
     date: "May 26, 2024",
     locations: [
@@ -392,6 +411,7 @@ const albums = [
   {
     id: 20,
     name: "Graphics Design",
+    icon: "bi-palette-fill",
     pinned: true,
     description:
       "Here are my graphics designed for some of university events and activities.",
