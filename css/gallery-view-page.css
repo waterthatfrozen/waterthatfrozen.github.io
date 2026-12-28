@@ -112,7 +112,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-flow: dense;
-    grid-auto-rows: 0.5rem;
+    grid-auto-rows: var(--gallery-bento-row-height, 12rem);
     align-items: start;
     gap: clamp(0.65rem, 1.25vw, 1rem);
     width: 100%;
@@ -120,22 +120,28 @@
 
 .gallery-view-item {
     min-width: 0;
-    align-self: start;
+    align-self: stretch;
+}
+
+.gallery-view-item--portrait {
+    grid-row: span 2;
 }
 
 .gallery-view-page .image-container {
     width: 100%;
+    height: 100%;
     margin: 0;
     border-color: color-mix(in srgb, #fff 24%, transparent);
     border-radius: 0.8rem;
     background: color-mix(in srgb, #fff 6%, var(--primary));
     box-shadow: none;
+    aspect-ratio: auto;
     transition: transform 180ms ease, border-color 180ms ease,
         background-color 180ms ease;
 }
 
 .gallery-view-page .image-container--portrait {
-    aspect-ratio: 2 / 3;
+    aspect-ratio: auto;
 }
 
 .gallery-view-page .image-container:hover,

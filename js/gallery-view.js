@@ -20,11 +20,15 @@ function createImage(basePath, albumName, index, shouldLazyLoad = true){
 
 function updateThumbnailOrientation(imageElement, sourceImage = imageElement) {
     const container = imageElement.closest('.image-container');
-    if (!container || !sourceImage.naturalWidth || !sourceImage.naturalHeight) return;
+    const item = imageElement.closest('.gallery-view-item');
+    if (!container || !item || !sourceImage.naturalWidth || !sourceImage.naturalHeight) return;
 
-    container.classList.toggle('image-container--portrait',
-        sourceImage.naturalHeight > sourceImage.naturalWidth);
-    scheduleBentoLayout();
+    const isPortrait = sourceImage.naturalHeight > sourceImage.naturalWidth;
+    const orientationChanged = container.classList.contains('image-container--portrait') !== isPortrait;
+
+    container.classList.toggle('image-container--portrait', isPortrait);
+    item.classList.toggle('gallery-view-item--portrait', isPortrait);
+    if (orientationChanged) scheduleBentoLayout();
 }
 
 let bentoLayoutFrame = 0;
@@ -33,25 +37,13 @@ function layoutBentoGrid() {
     const grid = document.getElementById('image-grid');
     if (!grid) return;
 
-    const items = [...grid.querySelectorAll('.gallery-view-item')];
     const styles = window.getComputedStyle(grid);
-    const rowHeight = parseFloat(styles.gridAutoRows);
-    const rowGap = parseFloat(styles.rowGap);
+    const columns = styles.gridTemplateColumns.split(' ').filter(Boolean).length;
+    const columnGap = parseFloat(styles.columnGap) || 0;
+    if (!columns || !grid.clientWidth) return;
 
-    if (!rowHeight || Number.isNaN(rowGap)) return;
-
-    items.forEach((item) => {
-        item.style.gridRowEnd = 'auto';
-    });
-
-    items.forEach((item) => {
-        const image = item.querySelector('.image-container');
-        if (!image) return;
-
-        const span = Math.ceil((image.getBoundingClientRect().height + rowGap) /
-            (rowHeight + rowGap));
-        item.style.gridRowEnd = `span ${span}`;
-    });
+    const columnWidth = (grid.clientWidth - columnGap * (columns - 1)) / columns;
+    grid.style.setProperty('--gallery-bento-row-height', `${columnWidth * 2 / 3}px`);
 }
 
 function scheduleBentoLayout() {
