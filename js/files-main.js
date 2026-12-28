@@ -6,29 +6,27 @@ let filterLogic = "and"; // 'and' or 'or'
 function createFileList(file, includeDataAttributes = false) {
   let tags = "";
   file.tag.sort((a, b) => tagPriority.indexOf(a) - tagPriority.indexOf(b));
-  file.tag.forEach((tag, index) => {
-    tags += `<span class="badge rounded-pill text-bg-${tagColor[tagPriority.indexOf(tag)]} fw-normal ${index !== 0 ? "d-none d-md-inline" : "d-inline"}">${tag}</span>&MediumSpace;`;
+  file.tag.forEach((tag) => {
+    tags += `<span class="badge text-bg-${tagColor[tagPriority.indexOf(tag)]} fw-normal d-inline">${tag}</span>`;
   });
 
   const dataAttributes = includeDataAttributes
     ? `data-tags='${JSON.stringify(file.tag)}'`
     : "";
 
-  return `<li class="list-group-item file-item" ${dataAttributes}>
-        <div class="d-flex flex-row justify-content-between">
-            <span class="${file.path === "#" ? "text-strikethrough" : ""}">
-                <a href="${file.path}" target="_blank" rel="noopener noreferrer" class="${file.path === "#" ? "disabled" : ""}">
-                    <i class="bi bi-file-earmark-pdf"></i>&MediumSpace;${file.code + " " + file.fileName}
-                </a>
+  return `<li class="archive-item file-item" ${dataAttributes}>
+        <a href="${file.path}" target="_blank" rel="noopener noreferrer" class="archive-item__link ${file.path === "#" ? "disabled text-strikethrough" : ""}">
+            <span class="archive-item__icon" aria-hidden="true"><i class="bi bi-file-earmark-pdf"></i></span>
+            <span class="archive-item__copy">
+                <span class="archive-item__code"><strong>${file.code}</strong></span>
+                <span class="archive-item__title">${file.fileName}</span>
             </span>
-            <span>
-                ${tags}
-            </span>
-        </div>
+        </a>
+        <span class="archive-item__tags">${tags}</span>
     </li>`;
 }
 
-function createMainCard(fileList) {
+function createMainCard(fileList, index) {
   fileList.list.sort((a, b) => {
     if (a.code < b.code) return -1;
     else if (a.code > b.code) return 1;
@@ -39,13 +37,20 @@ function createMainCard(fileList) {
       else return 0;
     }
   });
-  return `<div class="container border p-3 mb-3 rounded semester-section" data-semester="${fileList.id}">
-        <a href="#${fileList.id}" target="_self"><h5 class="text-danger" id="${fileList.id}">${fileList.title}</h5></a>
-        ${fileList.code ? `<p class="mb-2">Code: ${fileList.code}</p>` : ""}
-        <ul class="list-group list-group-flush">
+  const fileCount = fileList.list.length;
+  return `<section class="archive-period semester-section" data-semester="${fileList.id}" style="--archive-delay: ${230 + index * 65}ms">
+        <header class="archive-period__header">
+            <div>
+                <a href="#${fileList.id}" target="_self"><h3 id="${fileList.id}">${fileList.title}</h3></a>
+            </div>
+            <div class="archive-period__meta">
+                <span>${fileCount} ${fileCount === 1 ? "file" : "files"}</span>
+            </div>
+        </header>
+        <ul class="archive-items">
             ${fileList.list.map((file) => createFileList(file, true)).join("")}
         </ul>
-    </div>`;
+    </section>`;
 }
 
 function getAllTags() {
@@ -234,21 +239,30 @@ function showEmptyState() {
     emptyState = document.createElement("div");
     emptyState.id = "filterEmptyState";
     emptyState.className = "filter-empty-state";
+    emptyState.setAttribute("role", "status");
+    emptyState.setAttribute("aria-live", "polite");
     document.getElementById("pdf-list").appendChild(emptyState);
   }
 
   const logicText = filterLogic === "and" ? "ALL" : "ANY";
   const explanation =
     filterLogic === "and"
-      ? "Files must contain ALL selected tags to be shown. Try selecting fewer tags or switching to OR logic."
-      : "No files contain ANY of the selected tags. Try selecting different tags or switching to AND logic.";
+      ? "Try selecting fewer tags or switching to OR logic."
+      : "Try selecting different tags or switching to AND logic.";
 
   emptyState.innerHTML = `
-        <i class="bi bi-search" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
-        <h5>No files match the ${logicText} condition</h5>
-        <p>${explanation}</p>
+        <span class="filter-empty-state__icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+        <div class="filter-empty-state__copy">
+            <p class="filter-empty-state__eyebrow">No matching files</p>
+            <h3>No files match the ${logicText} condition</h3>
+            <p>${explanation}</p>
+        </div>
+        <button class="filter-empty-state__reset" type="button">Show all files</button>
     `;
-  emptyState.style.display = "block";
+  emptyState
+    .querySelector(".filter-empty-state__reset")
+    .addEventListener("click", clearAllTags);
+  emptyState.style.display = "grid";
 }
 
 function hideEmptyState() {

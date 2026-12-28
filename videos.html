@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-100">
+<html lang="en">
 
 <head>
     <!-- Google tag (gtag.js) -->
@@ -13,79 +13,120 @@
     <script src="./js/secret-guard.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-iYQeCzEYFbKjA/T2uDLTpkwGzCiq6soy8tYaI1GyVh/UjpbCx/TYkiZhlZB6+fzT" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Manrope:wght@300;400;700&family=Noto+Sans+Thai:wght@300;400;700&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-u1OknCvxWvY5kfmNBILK2hRnQC3Pr17a+RTT6rIHI7NnikvbZlHgTPOOmMi466C8" crossorigin="anonymous"
-        defer></script>
     <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/secret-capsules.css">
+    <link rel="stylesheet" href="./css/archive-pages.css">
     <script src="./js/videos-data.js"></script>
     <script src="./js/videos-main.js" defer></script>
+    <script src="./js/red-page-motion.js" defer></script>
 </head>
 
-<body class="text-start">
-    <header class="bg-danger nav-header-bar">
-        <div class="container d-flex flex-row justify-content-between py-2">
-            <span class="small text-white">
-                <a href="/secrets" class="text-white"><i class="bi bi-arrow-left"></i> Back</a> |
-                <a href="/" class="text-white"><i class="bi bi-arrow-left"></i> Home</a>
-            </span>
-            <a class="small text-white" href="#">CONFIDENTIAL DO NOT SHARE!</a>
+<body class="secret-page archive-page archive-page--video">
+    <header class="nav-header-bar secret-header archive-header">
+        <div class="secret-header__inner archive-header__inner">
+            <a class="secret-back" href="/secrets" aria-label="Back to the secret archive">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>Archive</span>
+            </a>
+            <a class="secret-back archive-home" href="/" aria-label="Go to the home page">
+                <i class="bi bi-house-door" aria-hidden="true"></i>
+                <span>Home</span>
+            </a>
         </div>
     </header>
 
-    <main class="my-5" id="main">
-        <div class="container d-flex w-100 mb-5 p-4 mx-auto flex-column">
-            <div class="d-inline-block mt-md-3">
-                <h1 class="fw-bold text-danger"><i class="bi bi-fast-forward-btn"></i><br />Video Viewer</h1>
-                <p>
-                    So, you are the visual learner type, huh?
-                    Here you can watch all the videos that I've recorded for my friends to help them study for exams.
-                    These videos are first recorded during the midst of the COVID-19 pandemic, and you can see the
-                    quality of the videos keep improving as the semester goes on.
-                    I hope you enjoy watching these videos as much as I enjoyed making them.
-                </p>
-                <p>
-                    It is important to note that these videos are not meant to be used as a replacement for attending
-                    lectures.
-                    Some contents in these videos may be outdated at the time of your viewing. Please check with your
-                    lecture notes to make sure that the content is still relevant.
-                    Also, you can use pdf files that I've provided to follow along with the videos.
-                    Some videos may contain errors and typos, so take a look at video descriptions to see if there are
-                    any corrections first before using them.
-                </p>
-                <p>
-                    Remark: <span class="text-danger fw-bold">ANY USE OF THESE FILES FOR ANY PURPOSE OTHER THAN PERSONAL
-                        USE IS STRICTLY PROHIBITED IN EVERY CIRCUMSTANCES.</span>
-                    These videos are provided for free, no money is being made. The only reason I'm providing these
-                    files is to help my fellow students.
-                    If you are caught using any of these files for any other purpose, I will not hesitate to take legal
-                    action against you.<br />
-                    [Creative Commons License: <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/"
-                        class="link-danger" target="_blank">CC BY-NC-ND 4.0</a>]
-                </p>
+    <main id="main" class="secret-main">
+        <div class="secret-stage archive-stage">
+            <div class="secret-stage__content archive-stage__content">
+                <article class="archive-content">
+                    <header class="archive-introduction">
+                        <h1>Video<br />Archive</h1>
+                        <p>
+                            Here you can watch all the videos that I've recorded for my friends to help them study for
+                            exams. These videos are first recorded during the midst of the COVID-19 pandemic, and I hope
+                            you enjoy watching these videos as much as I enjoyed making them for my friends to help them
+                            study. It is important to note that these videos are not meant to be used as a
+                            replacement for attending lectures. Some contents in these videos may be outdated at the
+                            time of your viewing. Please check with your lecture notes to make sure that the content is
+                            still relevant. Some videos may contain errors and typos, so take a look at video
+                            descriptions to see if there are any corrections first before using them.
+                        </p>
+                        <p class="archive-notice">
+                            <strong>ANY USE FOR ANY PURPOSE OTHER THAN PERSONAL USE IS STRICTLY PROHIBITED.</strong>
+                            These files are provided for free, no money is being made. Some of the files are copyrighted
+                            by the original authors, and I do not own the rights to them.
+
+                            [Creative Commons License:
+                            <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank"
+                                rel="noopener noreferrer">CC BY-NC-ND 4.0</a>]
+                        </p>
+                        <a class="archive-jump" href="#video-library-heading">Browse videos&nbsp;<i
+                                class="bi bi-arrow-down"></i></a>
+                    </header>
+
+                    <section class="archive-library" aria-labelledby="video-library-heading">
+                        <div class="archive-section-heading">
+                            <p class="secret-kicker">Available material</p>
+                            <h2 id="video-library-heading">Videos List</h2>
+                        </div>
+
+                        <div class="filter-section">
+                            <div class="filter-header" id="filterHeader">
+                                <div>
+                                    <h5>
+                                        <i class="bi bi-tags" aria-hidden="true"></i>
+                                        Filter by tags
+                                        <span class="filter-counter" id="filterCounter"></span>
+                                    </h5>
+                                </div>
+                                <i class="bi bi-chevron-down collapse-icon" id="collapseIcon" aria-hidden="true"></i>
+                            </div>
+                            <div class="filter-content" id="filterContent">
+                                <div class="archive-filter-actions">
+                                    <div class="logic-toggle" id="logicToggle">
+                                        <span class="logic-option active" data-logic="and">Restrictive (AND)</span>
+                                        <span class="logic-option" data-logic="or">Inclusive (OR)</span>
+                                    </div>
+                                    <button id="clearAllTags" type="button">
+                                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                                        Reset filter
+                                    </button>
+                                </div>
+                                <div class="archive-tag-filters" id="tagFilters">
+                                    <!-- Tag filter buttons are populated by JavaScript. -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="video-list"></div>
+                    </section>
+                </article>
             </div>
-            <a href="#video-list" target="_self">
-                <h3 class="fw-bold text-danger">Videos List</h3>
-            </a>
-            <div id="video-list" class="mb-4">
+
+            <div class="secret-kinetic" aria-hidden="true">
+                <span class="secret-kinetic__bar secret-kinetic__bar--one"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--two"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--three"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--four"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--five"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--six"></span>
+                <span class="secret-kinetic__bar secret-kinetic__bar--seven"></span>
             </div>
-            <div id="end" class="pb-5"></div>
         </div>
     </main>
 
-    <!-- Sticky footer -->
-    <footer class="footer bg-dark">
-        <div class="container d-flex flex-row justify-content-between p-2">
-            <span class="text-white small" id="copyright"></span>
-            <span class="text-white-50 small" id="time">Getting time...</span>
+    <footer class="footer secret-footer archive-footer">
+        <div class="secret-footer__inner">
+            <span id="copyright"></span>
+            <span id="time">Getting time...</span>
         </div>
     </footer>
-
 </body>
 
 </html>

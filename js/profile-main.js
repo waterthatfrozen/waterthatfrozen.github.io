@@ -1,273 +1,281 @@
-function createMainItemCard(title, subtitle, duration, description, link) {
-  return `<div class="px-3 pt-2">
-        <h5 class="fw-semibold">${title ? title : ""}</h5>
-        <h6>${subtitle ? subtitle : ""}</h6>
-        <span class="fs-6">
-            ${duration ? duration : ""}
-            ${description ? "</br>" + description : ""}
-        </span>
-        ${link ? `<br/><span class="fs-6 mt-2">${link}</span>` : ""}
-    </div>`;
-}
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-function createCourseList(courses, educationIndex) {
-  if (!courses || courses.length === 0) {
-    return "";
-  }
-
-  const visibleCourseCount = 5;
-  const courseListId = `education-courses-${educationIndex}`;
-  const hasMoreCourses = courses.length > visibleCourseCount;
-  const visibleCourses = courses.slice(0, visibleCourseCount);
-  const additionalCourses = courses.slice(visibleCourseCount);
-
-  return `<div class="px-3 pt-2">
-        <h6 class="fw-semibold mb-2">Relevant Courses</h6>
-        <ul class="list-dashed ${hasMoreCourses ? "mb-0" : "mb-2"}">
-            ${visibleCourses.map((course) => `<li>${course}</li>`).join("")}
-        </ul>
-        ${
-          hasMoreCourses
-            ? `<div id="${courseListId}" class="course-list-extra" aria-hidden="true">
-                <div>
-                  <ul class="list-dashed mb-2">
-                    ${additionalCourses.map((course) => `<li>${course}</li>`).join("")}
-                  </ul>
-                </div>
-              </div>
-              <button type="button" class="course-toggle btn btn-link btn-sm p-0 text-color-primary" aria-expanded="false" aria-controls="${courseListId}" data-course-count="${courses.length}">
-                <i class="bi bi-chevron-down" aria-hidden="true"></i>
-                <span>Show all ${courses.length} courses</span>
-              </button>`
-            : ""
-        }
-    </div>`;
-}
-
-function createPublicationCard(
-  title,
-  type,
-  journal,
-  publisher,
-  publishedDate,
-  doi,
-  link,
-) {
-  return `<div class="px-3 pt-2">
-        <h5 class="fw-semibold">${title}</h5>
-        <h6>
-            <span>${type}</span><br/>
-            <span>${journal}</span><br/>
-            <span>Publisher: ${publisher}</span>
-        </h6>
-        <span class="fs-6">
-            <span>Published on ${publishedDate}</span><br/>
-            <span>DOI: <a href="https://doi.org/${doi}" target="_blank">${doi}</a></span><br/>
-        </span>
-        <span class="fs-6 mt-2">
-            <a href="${link}" target="_blank" class="text-decoration-none"><i class="bi bi-link-45deg"></i>Read full paper on publisher's website</a>
-        </span>
-    </div>`;
-}
-
-function createListItemCard(title, list) {
+function timelineItem({ eyebrow, title, subtitle, duration, description, extra = "", className = "" }) {
   return `
-    <div class="px-3 pt-1">
-        <h5 class="fw-semibold">${title}</h5>
-        <ul class="list-dashed">
-            ${list.map((item) => `<li>${item}</li>`).join("")}
-        </ul>
-    </div>`;
+    <article class="profile-timeline__item ${className}">
+      ${eyebrow ? `<p class="profile-timeline__eyebrow">${eyebrow}</p>` : ""}
+      <h3>${title || ""}</h3>
+      ${subtitle ? `<div class="profile-timeline__subtitle">${subtitle}</div>` : ""}
+      ${duration ? `<p class="profile-timeline__date">${duration}</p>` : ""}
+      ${description ? `<div class="profile-timeline__description">${description}</div>` : ""}
+      ${extra}
+    </article>`;
 }
 
-function createGridItemCard(title, list) {
+function courseList(courses, educationIndex) {
+  if (!courses?.length) return "";
+
+  const visibleCount = 5;
+  const listId = `education-courses-${educationIndex}`;
+  const initialCourses = courses.slice(0, visibleCount);
+  const additionalCourses = courses.slice(visibleCount);
+
   return `
-    <div class="px-3 pt-1 pb-3">
-        <h5 class="fw-semibold">${title}</h5>
-        <div class="row row-cols-2 row-cols-md-4 g-2">
-            ${list.map((item) => `<div class="col"><div class="p-2 pe-0 border rounded-2">${item}</div></div>`).join("")}
+    <div class="profile-courses">
+      <h4>Relevant courses</h4>
+      <ul>${initialCourses.map((course) => `<li>${course}</li>`).join("")}</ul>
+      ${additionalCourses.length ? `
+        <div id="${listId}" class="course-list-extra" aria-hidden="true">
+          <div><ul>${additionalCourses.map((course) => `<li>${course}</li>`).join("")}</ul></div>
         </div>
+        <button type="button" class="course-toggle" aria-expanded="false" aria-controls="${listId}"
+          data-course-count="${courses.length}">
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          <span>Show all ${courses.length} courses</span>
+        </button>` : ""}
     </div>`;
 }
 
-function contentLoad() {
-  const educationContainer = document.getElementById("education-background");
-  const workContainer = document.getElementById("work-experience");
-  const researchContainer = document.getElementById("research-experience");
-  const publicationContainer = document.getElementById("publication");
-  const volunteerExperienceContainer = document.getElementById(
-    "volunteer-experience",
+function renderProfileContent() {
+  const containers = Object.fromEntries(
+    [...document.querySelectorAll("[data-profile-content]")].map((element) => [element.dataset.profileContent, element]),
   );
-  const awardContainer = document.getElementById("award");
-  const skillContainer = document.getElementById("skill");
-  education.map((item, index) => {
-    educationContainer.innerHTML += createMainItemCard(
-      item.degree,
-      item.school,
-      item.year,
-      item.detail,
-      item.link,
-    );
-    educationContainer.innerHTML += createCourseList(item.courses, index);
-    if (index < education.length - 1) {
-      educationContainer.innerHTML += `<hr/>`;
-    }
-  });
-  research.map((item, index) => {
-    researchContainer.innerHTML += createMainItemCard(
-      item.position,
-      item.company,
-      item.year,
-      item.detail,
-      item.link,
-    );
-    if (index < research.length - 1) {
-      researchContainer.innerHTML += `<hr/>`;
-    }
-  });
-  work.map((item, index) => {
-    workContainer.innerHTML += createMainItemCard(
-      item.position,
-      item.company,
-      item.year,
-      item.detail,
-      item.link,
-    );
-    if (index < work.length - 1) {
-      workContainer.innerHTML += `<hr/>`;
-    }
-  });
-  publication.map((item, index) => {
-    publicationContainer.innerHTML += createPublicationCard(
-      item.title,
-      item.type,
-      item.journal,
-      item.publisher,
-      item.publishedDate,
-      item.doi,
-      item.link,
-    );
-    if (index < publication.length - 1) {
-      publicationContainer.innerHTML += `<hr/>`;
-    }
-  });
-  volunteerExperience.map((item) => {
-    volunteerExperienceContainer.innerHTML += createListItemCard(
-      item.year,
-      item.titles,
-    );
-  });
-  award.map((item) => {
-    awardContainer.innerHTML += createListItemCard(item.year, item.titles);
-  });
-  skill.map((item) => {
-    skillContainer.innerHTML += createGridItemCard(item.category, item.items);
-  });
+
+  containers.education.innerHTML = education.map((item, index) => timelineItem({
+    eyebrow: item.year,
+    title: item.degree,
+    subtitle: item.school,
+    description: item.detail,
+    extra: courseList(item.courses, index),
+  })).join("");
+
+  containers.research.innerHTML = research.map((item) => timelineItem({
+    eyebrow: item.year,
+    title: item.position,
+    subtitle: item.company,
+    description: item.detail,
+  })).join("");
+
+  containers.work.innerHTML = work.map((item) => timelineItem({
+    eyebrow: item.year,
+    title: item.position,
+    subtitle: item.company,
+    description: item.detail,
+  })).join("");
+
+  containers.publication.innerHTML = publication.map((item) => timelineItem({
+    eyebrow: item.publishedDate,
+    title: item.title,
+    subtitle: `${item.type}<br>${item.journal}`,
+    description: `Publisher: ${item.publisher}<br>DOI: <a href="https://doi.org/${item.doi}" target="_blank" rel="noopener noreferrer">${item.doi}</a>`,
+    extra: `<a class="profile-publication-link" href="${item.link}" target="_blank" rel="noopener noreferrer"><i class="bi bi-link-45deg" aria-hidden="true"></i> Read on publisher's website</a>`,
+  })).join("");
+
+  containers.award.innerHTML = award.map((item) => timelineItem({
+    title: `<span class="visually-hidden">Achievements in </span>${item.year}`,
+    extra: `<ul class="profile-entry-list">${item.titles.map((title) => `<li>${title}</li>`).join("")}</ul>`,
+    className: "profile-timeline__item--list",
+  })).join("");
+
+  containers.volunteer.innerHTML = volunteerExperience.map((item) => timelineItem({
+    title: `<span class="visually-hidden">Activities in </span>${item.year}`,
+    extra: `<ul class="profile-entry-list">${item.titles.map((title) => `<li>${title}</li>`).join("")}</ul>`,
+    className: "profile-timeline__item--list",
+  })).join("");
+
+  containers.skills.innerHTML = skill.map((item) => `
+    <section class="profile-skill-group">
+      <h3>${item.category}</h3>
+      <ul>${item.items.map((skillItem) => `<li>${skillItem}</li>`).join("")}</ul>
+    </section>`).join("");
 
   document.querySelectorAll(".course-toggle").forEach((button) => {
     button.addEventListener("click", () => {
-      const additionalCourses = document.getElementById(
-        button.getAttribute("aria-controls"),
-      );
-      const isExpanded = button.getAttribute("aria-expanded") === "true";
-      const willExpand = !isExpanded;
-      const courseCount = button.dataset.courseCount;
+      const target = document.getElementById(button.getAttribute("aria-controls"));
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      const nextExpanded = !expanded;
 
-      additionalCourses.classList.toggle("is-expanded", willExpand);
-      additionalCourses.setAttribute("aria-hidden", String(!willExpand));
-      button.setAttribute("aria-expanded", String(willExpand));
-      button.querySelector("span").textContent = willExpand
+      target.classList.toggle("is-expanded", nextExpanded);
+      target.setAttribute("aria-hidden", String(!nextExpanded));
+      button.setAttribute("aria-expanded", String(nextExpanded));
+      button.querySelector("span").textContent = nextExpanded
         ? "Show top 5 courses"
-        : `Show all ${courseCount} courses`;
+        : `Show all ${button.dataset.courseCount} courses`;
     });
   });
 }
 
-window.onload = contentLoad;
+function initializeSectionNavigation() {
+  const scroller = document.querySelector(".profile-content");
+  const guide = document.getElementById("profile-guide");
+  const toggle = document.getElementById("profile-guide-toggle");
+  const topLink = document.getElementById("profile-guide-top");
+  const exploreLink = document.getElementById("profile-explore");
+  const links = [...guide.querySelectorAll("#profile-guide-content a[href^='#']")];
+  const items = links.map((link) => ({ link, section: document.querySelector(link.hash) })).filter((item) => item.section);
+  const compactLayout = window.matchMedia("(max-width: 899.98px)");
+  let sectionPositions = [];
+  let updateFrame = 0;
 
-// Go to top button
-const topButton = document.getElementById("top-button");
-const profileGuide = document.getElementById("profile-guide");
-const profileGuideToggle = document.getElementById("profile-guide-toggle");
-let windowHeight = window.innerHeight;
-
-function updateGuideActiveLink() {
-  const links = [
-    ...profileGuide.querySelectorAll("#profile-guide-content a[href^='#']"),
-  ];
-  const threshold = 120;
-  let activeLink = links[0];
-
-  links.forEach((link) => {
-    const target = document.querySelector(link.hash);
-    if (target && target.getBoundingClientRect().top <= threshold) {
-      activeLink = link;
+  function hashTarget(hash = window.location.hash) {
+    if (!hash || hash === "#") return null;
+    try {
+      return document.getElementById(decodeURIComponent(hash.slice(1)));
+    } catch {
+      return null;
     }
-    link.classList.remove("active");
-    link.removeAttribute("aria-current");
+  }
+
+  function headerOffset() {
+    const header = document.querySelector(".content-header");
+    return Math.ceil((header?.getBoundingClientRect().height || 64) + 28);
+  }
+
+  function measureSections() {
+    const scrollerTop = scroller.getBoundingClientRect().top;
+    sectionPositions = items.map(({ section }) => ({
+      id: section.id,
+      top: section.getBoundingClientRect().top - scrollerTop + scroller.scrollTop,
+    }));
+  }
+
+  function setActive(id) {
+    items.forEach(({ link, section }) => {
+      const active = section.id === id;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function updateActiveSection() {
+    // Seven live measurements are inexpensive and avoid stale offsets after
+    // font swaps, disclosure expansion, responsive reflow, or restored scroll.
+    measureSections();
+
+    const scrollTop = scroller.scrollTop;
+    const viewportBottom = scrollTop + scroller.clientHeight;
+    const documentHeight = scroller.scrollHeight;
+    const activationLine = scrollTop + headerOffset() + 2;
+    let activeId = null;
+
+    for (const position of sectionPositions) {
+      if (position.top <= activationLine) activeId = position.id;
+      else break;
+    }
+
+    if (documentHeight - viewportBottom <= 2) {
+      activeId = sectionPositions.at(-1)?.id;
+    }
+
+    setActive(activeId);
+  }
+
+  function scheduleUpdate({ remeasure = false } = {}) {
+    if (updateFrame) cancelAnimationFrame(updateFrame);
+    updateFrame = requestAnimationFrame(() => {
+      updateFrame = 0;
+      if (remeasure) measureSections();
+      updateActiveSection();
+    });
+  }
+
+  function scrollToTarget(target, updateHistory = true) {
+    const scrollerTop = scroller.getBoundingClientRect().top;
+    const targetTop = target.getBoundingClientRect().top - scrollerTop + scroller.scrollTop - headerOffset();
+    const destination = target.id === "profile-top" ? 0 : Math.max(0, Math.round(targetTop));
+
+    if (updateHistory) {
+      const hash = `#${target.id}`;
+      if (window.location.hash !== hash) history.pushState(null, "", hash);
+      else history.replaceState(null, "", hash);
+    }
+
+    scroller.scrollTo({ top: destination, behavior: reducedMotion.matches ? "auto" : "smooth" });
+    setActive(target.id === "profile-top" ? null : target.id);
+  }
+
+  function setGuideVisibility(hidden) {
+    guide.classList.toggle("is-hidden", hidden);
+    toggle.setAttribute("aria-expanded", String(!hidden));
+    toggle.setAttribute("aria-label", hidden ? "Show section navigation" : "Hide section navigation");
+  }
+
+  function applyLayoutDefault() {
+    setGuideVisibility(compactLayout.matches);
+  }
+
+  toggle.addEventListener("click", () => setGuideVisibility(!guide.classList.contains("is-hidden")));
+
+  guide.addEventListener("click", (event) => {
+    const link = event.target.closest("#profile-guide-content a[href^='#']");
+    if (!link) return;
+    const target = document.querySelector(link.hash);
+    if (!target) return;
+    event.preventDefault();
+    scrollToTarget(target);
   });
 
-  if (activeLink) {
-    activeLink.classList.add("active");
-    activeLink.setAttribute("aria-current", "location");
+  topLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    scrollToTarget(document.getElementById("profile-top"));
+  });
+
+  exploreLink?.addEventListener("click", (event) => {
+    event.preventDefault();
+    scrollToTarget(document.getElementById("education-background"));
+  });
+
+  scroller.addEventListener("scroll", () => scheduleUpdate(), { passive: true });
+  window.addEventListener("resize", () => scheduleUpdate({ remeasure: true }), { passive: true });
+  window.addEventListener("hashchange", () => {
+    const target = hashTarget();
+    if (target) scrollToTarget(target, false);
+  });
+  window.addEventListener("popstate", () => {
+    const target = hashTarget() || document.getElementById("profile-top");
+    if (target) scrollToTarget(target, false);
+  });
+  compactLayout.addEventListener("change", applyLayoutDefault);
+
+  if ("ResizeObserver" in window) {
+    const resizeObserver = new ResizeObserver(() => scheduleUpdate({ remeasure: true }));
+    items.forEach(({ section }) => resizeObserver.observe(section));
   }
+
+  applyLayoutDefault();
+  guide.classList.add("is-ready");
+  measureSections();
+  updateActiveSection();
+
+  const initialTarget = hashTarget();
+  if (initialTarget) requestAnimationFrame(() => scrollToTarget(initialTarget, false));
+  document.fonts?.ready.then(() => scheduleUpdate({ remeasure: true }));
 }
 
+function initializeClock() {
+  const time = document.getElementById("time");
+  const copyright = document.getElementById("copyright");
+
+  function updateTime() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    const hour = String(now.getHours()).padStart(2, "0");
+    const minute = String(now.getMinutes()).padStart(2, "0");
+    time.textContent = `${year}-${month}-${day} / ${hour}:${minute}`;
+  }
+
+  copyright.innerHTML = `&copy; ${new Date().getFullYear()} Paphana Yiwsiw`;
+  updateTime();
+  window.setInterval(updateTime, 30000);
+}
+
+renderProfileContent();
+initializeSectionNavigation();
+initializeClock();
+
 requestAnimationFrame(() => {
-  profileGuide.classList.add("is-ready");
-  if (window.matchMedia("(max-width: 1024px)").matches) {
-    profileGuide.classList.add("is-hidden");
-    profileGuideToggle.setAttribute("aria-expanded", "false");
-    profileGuideToggle.setAttribute("aria-label", "Show navigation guide");
-  }
-  updateGuideActiveLink();
+  document.body.classList.add("site-ready");
 });
-
-profileGuideToggle.addEventListener("click", () => {
-  const isHidden = profileGuide.classList.toggle("is-hidden");
-  profileGuideToggle.setAttribute("aria-expanded", String(!isHidden));
-  profileGuideToggle.setAttribute(
-    "aria-label",
-    isHidden ? "Show navigation guide" : "Hide navigation guide",
-  );
-});
-
-window.onscroll = () => {
-  updateGuideActiveLink();
-  if (
-    document.body.scrollTop > windowHeight / 4 ||
-    document.documentElement.scrollTop > windowHeight / 4
-  ) {
-    // slowly fade in the button
-    topButton.style.opacity = 1;
-  } else {
-    // fade out
-    topButton.style.opacity = 0;
-  }
-};
-
-window.onresize = () => {
-  windowHeight = window.innerHeight;
-};
-
-const timeSpan = document.getElementById("time");
-const copyrightSpan = document.getElementById("copyright");
-copyrightSpan.innerHTML = `&copy; ${new Date().getFullYear()} Paphana Yiwsiw`;
-
-const getCurrentTimeString = () => {
-  let currentTime = new Date();
-  let hour = currentTime.getHours().toString().padStart(2, "0");
-  let minute = currentTime.getMinutes().toString().padStart(2, "0");
-  let day = currentTime.getDate().toString().padStart(2, "0");
-  let month = (currentTime.getMonth() + 1).toString().padStart(2, "0");
-  let year = currentTime.getFullYear();
-  timeSpan.innerHTML = `${year}-${month}-${day} / ${hour}:${minute}`;
-};
-
-getCurrentTimeString();
-setInterval(() => {
-  const currentTime = new Date();
-  if (currentTime.getSeconds() === 0) {
-    getCurrentTimeString();
-  }
-}, 1000);
