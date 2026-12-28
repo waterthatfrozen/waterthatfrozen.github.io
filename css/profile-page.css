@@ -94,15 +94,15 @@ body.content-page::after {
 .profile-content a:not(.course-toggle) {
     color: #fff;
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, #fff 46%, transparent);
+    text-decoration-style: dashed;
+    text-decoration-color: color-mix(in srgb, #fff 38%, transparent);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
-    transition: color 180ms ease, text-decoration-color 180ms ease;
+    transition: text-decoration-color 180ms ease, background-size 180ms ease;
 }
 
 .profile-content a:not(.course-toggle):hover {
-    color: color-mix(in srgb, #fff 76%, var(--primary));
-    text-decoration-color: currentColor;
+    text-decoration-color: transparent;
 }
 
 .profile-introduction {
