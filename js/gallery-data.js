@@ -1,9 +1,24 @@
+// Set icon to a Bootstrap Icons class (for example, "bi-camera") to customize
+// an album card. Albums without one use the default image icon.
+const galleryLandingItems = [
+  {
+    id: "graduation",
+    name: "Thammasat University Graduation Ceremony and Rehearsals 2022-2023",
+    href: "graduation.html",
+    count: null,
+    date: "2022-2023",
+    icon: "bi-mortarboard-fill",
+    pinned: true,
+  },
+];
+
 // Set googleMapsUrl to a Google Maps URL to make that location a link.
 // Leave it null to render the location as plain text.
 const albums = [
   {
     id: 1,
     name: "My Playtime",
+    pinned: true,
     description:
       "I took these photos during my free time. It was a random picture I took from the street, or maybe just a moment I wanted to capture. I hope you enjoy them. I will update this album with more photos in the future.",
     date: null,
@@ -334,7 +349,7 @@ const albums = [
     name: "Aom's Graduation Picture - 2025",
     description:
       "Congratulations Aom! She asked me to take her graduation pictures, and I was happy to do so.",
-    date: "2025",
+    date: "August 24, 2025",
     locations: [
       {
         name: "Benchakitti Park",
@@ -361,7 +376,7 @@ const albums = [
     id: 19,
     name: "Corgi in the Garden - Dog Cafe in Bangkok",
     description: "Lots of cute corgis.",
-    date: null,
+    date: "May 26, 2024",
     locations: [
       {
         name: "Corgi in the Garden, Bangkok, Thailand",
@@ -377,6 +392,7 @@ const albums = [
   {
     id: 20,
     name: "Graphics Design",
+    pinned: true,
     description:
       "Here are my graphics designed for some of university events and activities.",
     date: null,

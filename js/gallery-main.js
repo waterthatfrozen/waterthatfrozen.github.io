@@ -1,37 +1,91 @@
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const graduationAlbum = {
-  id: "graduation",
-  name: "Thammasat University Graduation Ceremony and Rehearsals 2022-2023",
-  href: "graduation.html",
-  count: null,
-};
-
 function albumItem(item) {
   const count = item.count === null
     ? ""
     : `<span class="gallery-album__count">${item.count} items</span>`;
+  const timelineAriaLabel = item.pinned
+    ? "Pinned albums"
+    : item.year
+      ? `Year ${item.year}`
+      : "Year not specified";
+  const timelineLabel = item.showTimelineLabel
+    ? `<span class="gallery-album__year" aria-label="${timelineAriaLabel}">${item.timelineLabel}</span>`
+    : "";
+  const icon = item.icon || "bi-image";
 
   return `
     <article id="gallery-album-${item.id}" class="gallery-album">
+      ${timelineLabel}
       <a class="gallery-album__link" href="${item.href}">
-        <span class="gallery-album__icon" aria-hidden="true"><i class="bi bi-image"></i></span>
+        <span class="gallery-album__icon" aria-hidden="true"><i class="bi ${icon}"></i></span>
         <span class="gallery-album__name">${item.name}</span>
         ${count}
       </a>
     </article>`;
 }
 
+function albumDateDetails(date) {
+  if (!date) return { year: null, sortValue: Number.NEGATIVE_INFINITY };
+
+  const years = date.match(/\b(?:19|20)\d{2}\b/g);
+  if (!years) return { year: null, sortValue: Number.NEGATIVE_INFINITY };
+
+  const year = Number(years.at(-1));
+  const monthNames = [
+    "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december",
+  ];
+  const monthName = date.match(/[A-Za-z]+/)?.[0].toLowerCase();
+  const month = monthNames.indexOf(monthName);
+  const dateWithoutYears = date.replace(/\b(?:19|20)\d{2}\b/g, "");
+  const days = dateWithoutYears.match(/\b\d{1,2}\b/g);
+  const day = days ? Number(days.at(-1)) : 1;
+
+  return {
+    year: String(year),
+    sortValue: Date.UTC(year, Math.max(month, 0), day),
+  };
+}
+
 function galleryItems() {
-  return [
-    graduationAlbum,
+  const items = [
+    ...galleryLandingItems,
     ...albums.map((album) => ({
       id: album.id,
       name: album.name,
       href: `gallery-view.html?album=${album.id}`,
       count: album.last - album.first + 1 - album.excluded.length,
+      date: album.date,
+      icon: album.icon,
+      pinned: album.pinned,
     })),
-  ];
+  ]
+    .map((item, sourceOrder) => ({
+      ...item,
+      ...albumDateDetails(item.date),
+      sourceOrder,
+    }))
+    .sort((first, second) => {
+      if (Boolean(first.pinned) !== Boolean(second.pinned)) return first.pinned ? -1 : 1;
+      if (first.pinned && second.pinned) return first.sourceOrder - second.sourceOrder;
+      return second.sortValue - first.sortValue || first.sourceOrder - second.sourceOrder;
+    });
+
+  return items.map((item, index) => {
+    const timelineGroup = item.pinned ? "pinned" : item.year || "undated";
+    const previousGroup = index === 0
+      ? null
+      : items[index - 1].pinned
+        ? "pinned"
+        : items[index - 1].year || "undated";
+
+    return {
+      ...item,
+      timelineLabel: item.pinned ? "Pinned" : item.year || "—",
+      showTimelineLabel: timelineGroup !== previousGroup,
+    };
+  });
 }
 
 function renderGallery() {
