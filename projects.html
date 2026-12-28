@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-100">
+<html lang="en" class="profile-document">
 
 <head>
     <!-- Google tag (gtag.js) -->
@@ -17,67 +17,88 @@
     <link
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Manrope:wght@300;400;700&family=Noto+Sans+Thai:wght@300;400;700&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-u1OknCvxWvY5kfmNBILK2hRnQC3Pr17a+RTT6rIHI7NnikvbZlHgTPOOmMi466C8" crossorigin="anonymous"
-        defer></script>
-    <script src="./js/theme.js"></script>
     <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/profile-page.css">
+    <link rel="stylesheet" href="./css/project-page.css">
     <script src="./js/project-data.js"></script>
     <script src="./js/project-main.js" defer></script>
 </head>
 
-<body class="h-100 text-start">
-    <header class="bg-navy nav-header-bar">
-        <div class="container d-flex flex-row justify-content-between py-2">
-            <span class="small"><a href="/" class="text-white"><i class="bi bi-arrow-left"></i> Home</a></span>
-            <a class="small text-white" id="top-button" href="#">My Projects | Last Update: Oct 04, 2026</a>
+<body class="content-page profile-page project-page">
+    <header class="nav-header-bar content-header">
+        <div class="content-header__inner">
+            <div class="content-header__actions">
+                <a class="content-nav-button" href="/" aria-label="Back to the home page">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Back</span>
+                </a>
+                <a class="content-nav-button content-nav-button--home" href="/" aria-label="Go to the home page">
+                    <i class="bi bi-house-door" aria-hidden="true"></i>
+                    <span>Home</span>
+                </a>
+            </div>
+            <nav class="content-site-nav" aria-label="Portfolio navigation">
+                <a href="/profile">Profile</a>
+                <a class="active" href="/projects" aria-current="page">Projects</a>
+                <a href="/gallery-main">Gallery</a>
+                <a href="/contacts">Contacts</a>
+            </nav>
         </div>
     </header>
 
-    <main class="my-5" id="main">
-        <div id="profile-guide">
-            <button id="profile-guide-toggle" type="button" aria-controls="profile-guide-content" aria-expanded="true"
-                aria-label="Hide navigation guide">
-                <i class="bi bi-chevron-right small" aria-hidden="true"></i>
-            </button>
-            <div id="profile-guide-content">
-                <span id="profile-guide-header">Jump to:</span>
-                <ul id="project-guide-links" class="mt-2"></ul>
-            </div>
-            <a id="profile-guide-top" href="#" aria-label="Back to top">
-                <i class="bi bi-arrow-up-square" aria-hidden="true"></i>
-            </a>
-        </div>
+    <main id="main" class="content-main">
+        <div class="content-stage">
+            <article class="profile-content project-content">
+                <header class="profile-introduction" id="project-top">
+                    <h1>My Projects</h1>
+                    <div class="profile-summary">
+                        <p>
+                            Here are some of my projects that I have done so far. I will update this page as I do
+                            more projects in the future. These projects are research projects, university project
+                            assignments, and personal projects. It is fun to do programming projects and I hope you
+                            enjoy them too. Let me know if you have any questions or suggestions about my projects.
+                        </p>
+                    </div>
+                    <a id="project-explore" class="profile-explore" href="#project-list">Explore Projects&nbsp;<i
+                            class="bi bi-arrow-down" aria-hidden="true"></i></a>
+                </header>
 
-        <!-- Intro Section -->
-        <div class="container d-flex w-100 mb-5 p-4 mx-auto flex-column">
-            <div class="d-inline-block mt-md-3">
-                <a href="#" target="_self">
-                    <h1 class="fw-bold"><i class="bi bi-file-earmark-code"></i><br />My Projects</h1>
-                </a>
-                <p>
-                    Here are some of my projects that I have done so far. I will update this page as I do
-                    more projects in the future.
-                    These projects are research projects, university project assignments, and personal projects.
-                    It is fun to do programming projects and I hope you enjoy them too. Let me know if you have any
-                    questions or suggestions about my projects.
-                </p>
-            </div>
-            <div id="project-list">
+                <section id="project-list" class="project-list" aria-label="Projects">
+                    <div class="profile-timeline" data-project-list></div>
+                </section>
+            </article>
 
+            <div class="content-kinetic" aria-hidden="true">
+                <span class="content-kinetic__bar content-kinetic__bar--one"></span>
+                <span class="content-kinetic__bar content-kinetic__bar--two"></span>
+                <span class="content-kinetic__bar content-kinetic__bar--three"></span>
+                <span class="content-kinetic__bar content-kinetic__bar--four"></span>
+                <span class="content-kinetic__bar content-kinetic__bar--five"></span>
+                <span class="content-kinetic__bar content-kinetic__bar--six"></span>
             </div>
-            <div id="end" class="pb-5"></div>
         </div>
     </main>
 
-    <!-- Sticky footer -->
-    <footer class="footer bg-dark">
-        <div class="container d-flex flex-row justify-content-between p-2">
-            <span class="text-white small" id="copyright"></span>
-            <span class="text-white-50 small" id="time">Getting time...</span>
+    <aside id="profile-guide" aria-label="Project navigation">
+        <button id="profile-guide-toggle" type="button" aria-controls="profile-guide-content" aria-expanded="true"
+            aria-label="Hide project navigation">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+        <div id="profile-guide-content">
+            <span id="profile-guide-header">Jump to</span>
+            <ul id="project-guide-links"></ul>
+        </div>
+        <a id="profile-guide-top" href="#project-top" aria-label="Back to the top of the projects page">
+            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+        </a>
+    </aside>
+
+    <footer class="footer content-footer">
+        <div class="content-footer__inner">
+            <span id="copyright"></span>
+            <span id="time">Getting time...</span>
         </div>
     </footer>
-
 </body>
 
 </html>
