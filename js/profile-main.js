@@ -157,7 +157,7 @@ function initializeSectionNavigation() {
     const viewportBottom = scrollTop + scroller.clientHeight;
     const documentHeight = scroller.scrollHeight;
     const activationLine = scrollTop + headerOffset() + 2;
-    let activeId = sectionPositions[0]?.id;
+    let activeId = null;
 
     for (const position of sectionPositions) {
       if (position.top <= activationLine) activeId = position.id;
@@ -192,7 +192,7 @@ function initializeSectionNavigation() {
     }
 
     scroller.scrollTo({ top: destination, behavior: reducedMotion.matches ? "auto" : "smooth" });
-    if (target.id !== "profile-top") setActive(target.id);
+    setActive(target.id === "profile-top" ? null : target.id);
   }
 
   function setGuideVisibility(hidden) {
