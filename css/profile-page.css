@@ -242,6 +242,16 @@ body.profile-page :is(
     white-space: nowrap;
 }
 
+.profile-kicker {
+    margin: 0 0 1rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
 .profile-timeline {
     position: relative;
     max-width: 62rem;
