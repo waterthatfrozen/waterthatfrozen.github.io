@@ -1,408 +1,623 @@
-// Generate zone selection
-let ALL_ZONE = ZONE_INFO.flatMap(z => z.zoneKey),
-    zoneSelectorBox = document.getElementById("zone-selector");
+// Time-zone selection. ZONE_INFO is defined in clock-zone.js.
+const zoneByKey = (key) => ZONE_INFO.find((zone) => zone.zoneKey === key);
+const searchParams = new URLSearchParams(window.location.search);
 
+let selectedZoneKey = (searchParams.get("zone") || "US-PIT").toUpperCase();
+if (!zoneByKey(selectedZoneKey)) selectedZoneKey = "US-PIT";
+const selectedZone = zoneByKey(selectedZoneKey);
 
-// Zone selection part
-// ZONE_INFO is defined in clock-zone.js file
-let urlParam = window.location.search;
-let searchParam = new URLSearchParams(urlParam);
-let selectedZoneKey = searchParam.get("zone");
-selectedZoneKey = selectedZoneKey ? selectedZoneKey.toUpperCase() : null;
-if (selectedZoneKey === null || 
-    ZONE_INFO.filter(zone => zone.zoneKey === selectedZoneKey).length == 0){
-        selectedZoneKey = 'TH-BKK';
-}
-let selectedZone = ZONE_INFO.filter(zone => zone.zoneKey === selectedZoneKey)[0];
+let selectedZone2Key = (searchParams.get("zone2") || "").toUpperCase();
+if (!zoneByKey(selectedZone2Key) || selectedZone2Key === selectedZoneKey)
+  selectedZone2Key = "";
+const selectedZone2 = selectedZone2Key ? zoneByKey(selectedZone2Key) : null;
 
-// optional secondary zone
-let selectedZone2Key = searchParam.get("zone2");
-selectedZone2Key = selectedZone2Key ? selectedZone2Key.toUpperCase() : null;
-let selectedZone2 = null;
-if (selectedZone2Key && ZONE_INFO.filter(zone => zone.zoneKey === selectedZone2Key).length > 0){
-    selectedZone2 = ZONE_INFO.filter(zone => zone.zoneKey === selectedZone2Key)[0];
-}
-const isDual = !!selectedZone2;
-
-// render zone chips with active state and alt-click for secondary selection
-let zoneSelectorLinks = ZONE_INFO.map(z => {
-    let isActive = z.zoneKey === selectedZoneKey ? 'active' : '';
-    let zone2Query = selectedZone2Key ? `&zone2=${selectedZone2Key}` : '';
-    return `<a href="?zone=${z.zoneKey}${zone2Query}" data-zone="${z.zoneKey}" class="text-white ${isActive}" title="${z.zoneName}">${z.zoneEmoji} ${z.zoneKey}</a>`;
-});
-zoneSelectorBox.innerHTML = zoneSelectorLinks.join('');
-
-// click handler: Alt-click to set zone2 without changing zone
-zoneSelectorBox.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', function(e){
-        const z = this.getAttribute('data-zone');
-        if (e.altKey){
-            e.preventDefault();
-            const params = new URLSearchParams(window.location.search);
-            params.set('zone', selectedZoneKey);
-            params.set('zone2', z);
-            window.location.search = params.toString();
-        }
-    });
-});
-
-// Populate dropdown selectors
-const select1 = document.getElementById('zone-select-1');
-const select2 = document.getElementById('zone-select-2');
-const switchBtn = document.getElementById('zone-switch');
+const select1 = document.getElementById("zone-select-1");
+const select2 = document.getElementById("zone-select-2");
+const switchButton = document.getElementById("zone-switch");
 
 function compactZoneLabel(zone) {
-    return `${zone.zoneEmoji} ${zone.zoneName}`;
+  return `${zone.zoneEmoji} ${zone.zoneName}`;
 }
+
+select1.innerHTML = ZONE_INFO.map(
+  (zone) =>
+    `<option value="${zone.zoneKey}">${compactZoneLabel(zone)}</option>`,
+).join("");
+select2.innerHTML = `<option value="">(none)</option>${ZONE_INFO.map(
+  (zone) =>
+    `<option value="${zone.zoneKey}">${compactZoneLabel(zone)}</option>`,
+).join("")}`;
+select1.value = selectedZoneKey;
+select2.value = selectedZone2Key;
+
+function updateZoneUrl(primary, secondary) {
+  const params = new URLSearchParams(window.location.search);
+  params.set("zone", primary);
+  if (secondary) params.set("zone2", secondary);
+  else params.delete("zone2");
+  window.location.search = params.toString();
+}
+
+select1.addEventListener("change", () =>
+  updateZoneUrl(select1.value, select2.value),
+);
+select2.addEventListener("change", () =>
+  updateZoneUrl(select1.value, select2.value),
+);
+switchButton.disabled = !selectedZone2;
+switchButton.addEventListener("click", () => {
+  if (selectedZone2) updateZoneUrl(selectedZone2Key, selectedZoneKey);
+});
 
 function getTimeZoneOffsetMinutes(date, timeZone) {
-    const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-    }).formatToParts(date);
-
-    const partMap = {};
-    parts.forEach(part => {
-        if (part.type !== 'literal') {
-            partMap[part.type] = part.value;
-        }
-    });
-
-    const asUtc = Date.UTC(
-        parseInt(partMap.year, 10),
-        parseInt(partMap.month, 10) - 1,
-        parseInt(partMap.day, 10),
-        parseInt(partMap.hour, 10),
-        parseInt(partMap.minute, 10),
-        parseInt(partMap.second, 10)
-    );
-
-    return Math.round((asUtc - date.getTime()) / 60000);
-}
-
-function getTimeZoneName(date, timeZone) {
-    const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        timeZoneName: 'long'
-    }).formatToParts(date);
-
-    const tzNamePart = parts.find(part => part.type === 'timeZoneName');
-    return tzNamePart ? tzNamePart.value : '';
-}
-
-function getYearlyOffsets(timeZone, year) {
-    const offsets = new Set();
-
-    // Sample each month at noon UTC to avoid edge ambiguity around midnight transitions.
-    for (let month = 0; month < 12; month += 1) {
-        const sampleDate = new Date(Date.UTC(year, month, 15, 12, 0, 0));
-        offsets.add(getTimeZoneOffsetMinutes(sampleDate, timeZone));
-    }
-
-    return Array.from(offsets);
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const values = Object.fromEntries(
+    parts
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value]),
+  );
+  const utc = Date.UTC(
+    Number(values.year),
+    Number(values.month) - 1,
+    Number(values.day),
+    Number(values.hour),
+    Number(values.minute),
+    Number(values.second),
+  );
+  return Math.round((utc - date.getTime()) / 60000);
 }
 
 function getDstIndicator(timeZone) {
-    try {
-        const now = new Date();
-        const year = now.getUTCFullYear();
-
-        // Prefer explicit naming from tz data when available.
-        const tzName = getTimeZoneName(now, timeZone).toLowerCase();
-        if (tzName.includes('daylight') || tzName.includes('summer')) {
-            return 'DST: Active';
-        }
-        if (tzName.includes('standard')) {
-            return 'DST: Inactive';
-        }
-
-        // Fallback: detect whether this zone has seasonal offset changes this year.
-        const offsets = getYearlyOffsets(timeZone, year);
-        if (offsets.length <= 1) {
-            return 'DST: Not observed';
-        }
-
-        const offsetNow = getTimeZoneOffsetMinutes(now, timeZone);
-        const dstOffset = Math.max(...offsets);
-
-        return offsetNow === dstOffset ? 'DST: Active' : 'DST: Inactive';
-    } catch (error) {
-        return 'DST: Unknown';
+  try {
+    const now = new Date();
+    const namePart = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      timeZoneName: "long",
+    })
+      .formatToParts(now)
+      .find((part) => part.type === "timeZoneName");
+    const name = (namePart?.value || "").toLowerCase();
+    if (name.includes("daylight") || name.includes("summer"))
+      return "DST Active";
+    if (name.includes("standard")) return "DST Inactive";
+    const offsets = new Set();
+    for (let month = 0; month < 12; month += 1) {
+      offsets.add(
+        getTimeZoneOffsetMinutes(
+          new Date(Date.UTC(now.getUTCFullYear(), month, 15, 12)),
+          timeZone,
+        ),
+      );
     }
+    if (offsets.size <= 1) return "DST Not Observed";
+    return getTimeZoneOffsetMinutes(now, timeZone) === Math.max(...offsets)
+      ? "DST Active"
+      : "DST Inactive";
+  } catch (_error) {
+    return "DST Unknown";
+  }
 }
 
-if (select1 && select2){
-    select1.innerHTML = ZONE_INFO.map(z => `<option value="${z.zoneKey}" title="${z.zoneName}">${compactZoneLabel(z)}</option>`).join('');
-    select2.innerHTML = `<option value="">(none)</option>` + ZONE_INFO.map(z => `<option value="${z.zoneKey}" title="${z.zoneName}">${compactZoneLabel(z)}</option>`).join('');
-    select1.value = selectedZoneKey;
-    select2.value = selectedZone2Key || '';
-
-    const updateUrl = () => {
-        const params = new URLSearchParams(window.location.search);
-        params.set('zone', select1.value);
-        if (select2.value){
-            params.set('zone2', select2.value);
-        } else {
-            params.delete('zone2');
-        }
-        window.location.search = params.toString();
-    };
-    select1.addEventListener('change', updateUrl);
-    select2.addEventListener('change', updateUrl);
-
-    // switch handler
-    const setSwitchState = () => {
-        if (switchBtn){
-            switchBtn.disabled = !select2.value;
-        }
-    };
-    setSwitchState();
-    select2.addEventListener('change', setSwitchState);
-    if (switchBtn){
-        switchBtn.addEventListener('click', () => {
-            if (!select2.value) return;
-            const p = select1.value;
-            const s = select2.value;
-            const params = new URLSearchParams(window.location.search);
-            params.set('zone', s);
-            params.set('zone2', p);
-            window.location.search = params.toString();
-        });
-    }
+function setDstIndicator(element, timeZone) {
+  const label = getDstIndicator(timeZone);
+  element.textContent = label;
+  element.classList.toggle("is-active", label === "DST Active");
 }
 
-let selectedTimezone = selectedZone.timeZone,
-    timezoneURL = selectedTimezone.replace('/','%2F'),
-    selectedLat = selectedZone.lat,
-    selectedLong = selectedZone.long;
+function townName(zone) {
+  const separatorIndex = zone.zoneName.indexOf(" - ");
+  return separatorIndex >= 0
+    ? zone.zoneName.slice(separatorIndex + 3)
+    : zone.zoneName;
+}
 
-document.getElementById("zone-emoji").innerText = selectedZone.zoneEmoji;
-document.getElementById("zone-name").innerText = selectedZone.zoneName;
-// secondary zone header
+function formatUtcOffset(offsetMinutes) {
+  if (offsetMinutes === 0) return "UTC";
+  const sign = offsetMinutes > 0 ? "+" : "-";
+  const absoluteMinutes = Math.abs(offsetMinutes);
+  const hours = Math.floor(absoluteMinutes / 60);
+  const minutes = absoluteMinutes % 60;
+  return `UTC${sign}${hours}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}`;
+}
+
+function formatRelativeTime(offsetMinutes) {
+  if (offsetMinutes === 0) return "Same time";
+  const absoluteMinutes = Math.abs(offsetMinutes);
+  const hours = Math.floor(absoluteMinutes / 60);
+  const minutes = absoluteMinutes % 60;
+  const difference = [];
+  if (hours) difference.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
+  if (minutes)
+    difference.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
+  return `${difference.join(" ")} ${offsetMinutes > 0 ? "ahead" : "behind"}`;
+}
+
+document.getElementById("zone-emoji").textContent = selectedZone.zoneEmoji;
+document.getElementById("zone-name").textContent = selectedZone.zoneName;
+setDstIndicator(document.getElementById("zone-dst"), selectedZone.timeZone);
+document.getElementById("weather-temp-1-label").textContent =
+  townName(selectedZone);
+document.getElementById("weather-temp-2-label").textContent = selectedZone2
+  ? townName(selectedZone2)
+  : "Secondary temperature";
+
 const clock2Section = document.getElementById("clock2-section");
-const zone2EmojiEl = document.getElementById("zone2-emoji");
-const zone2NameEl = document.getElementById("zone2-name");
-const zoneDstEl = document.getElementById("zone-dst");
-const zone2DstEl = document.getElementById("zone2-dst");
-const daySideBox2 = document.getElementById("clock2-dayside");
-const dateBox2 = document.getElementById("clock2-date");
-const tempSide = document.getElementById('temp-side');
-const weatherSection = document.getElementById('weather-section');
-const weatherDivider = document.getElementById('weather-divider');
-const weatherUpdatedRow = document.getElementById('weather-last-updated-row');
-const secondBoxColon = document.getElementById('clock-second-colon');
-const secondBox2Colon = document.getElementById('clock2-second-colon');
-if (zoneDstEl) zoneDstEl.innerText = getDstIndicator(selectedZone.timeZone);
-if (selectedZone2){
-    zone2EmojiEl.innerText = selectedZone2.zoneEmoji;
-    zone2NameEl.innerText = selectedZone2.zoneName;
-    if (zone2DstEl) zone2DstEl.innerText = getDstIndicator(selectedZone2.timeZone);
-    clock2Section.classList.remove('display-none');
-    tempSide.classList.add('display-none');
-    weatherSection.classList.add('display-none');
-    if (weatherDivider) weatherDivider.classList.add('display-none');
-    if (weatherUpdatedRow) weatherUpdatedRow.classList.add('display-none');
-    const wrapper = document.getElementById('clock-dual-wrapper');
-    if (wrapper) wrapper.classList.add('dual');
+const weatherSection = document.getElementById("weather-section");
+const temperatureSide = document.getElementById("temp-side");
+if (selectedZone2) {
+  document.getElementById("zone2-emoji").textContent = selectedZone2.zoneEmoji;
+  document.getElementById("zone2-name").textContent = selectedZone2.zoneName;
+  setDstIndicator(document.getElementById("zone2-dst"), selectedZone2.timeZone);
+  const now = new Date();
+  const relativeOffset =
+    getTimeZoneOffsetMinutes(now, selectedZone2.timeZone) -
+    getTimeZoneOffsetMinutes(now, selectedZone.timeZone);
+  document.getElementById("zone-offset").textContent = "";
+  document.getElementById("zone2-offset").textContent =
+    formatRelativeTime(relativeOffset);
+  clock2Section.classList.remove("display-none");
+  weatherSection.classList.add("display-none");
+  temperatureSide.classList.remove("display-none");
 } else {
-    // single-clock mode: show full weather, hide temp-only side panel
-    clock2Section.classList.add('display-none');
-    tempSide.classList.add('display-none');
-    weatherSection.classList.remove('display-none');
-    if (weatherDivider) weatherDivider.classList.remove('display-none');
-    if (weatherUpdatedRow) weatherUpdatedRow.classList.remove('display-none');
-    const wrapper = document.getElementById('clock-dual-wrapper');
-    if (wrapper) wrapper.classList.remove('dual');
-    if (zone2DstEl) zone2DstEl.innerText = '';
+  document.getElementById("zone-offset").textContent = formatUtcOffset(
+    getTimeZoneOffsetMinutes(new Date(), selectedZone.timeZone),
+  );
+  document.getElementById("zone2-offset").textContent = "";
+  clock2Section.classList.add("display-none");
+  weatherSection.classList.remove("display-none");
+  temperatureSide.classList.add("display-none");
 }
 
-// clock part
-let currentTime = new Date();
-// const copyrightSpan = document.getElementById("copyright");
-// copyrightSpan.innerHTML = `&copy; ${currentTime.getFullYear()} Paphana Yiwsiw`;
+const storage = {
+  get(key, fallback) {
+    try {
+      return localStorage.getItem(key) || fallback;
+    } catch (_error) {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (_error) {
+      /* Preferences remain session-only. */
+    }
+  },
+};
 
-let dateBox = document.getElementById("clock-date");
-let hourBox = document.getElementById("clock-hour");
-let minuteBox = document.getElementById("clock-minute");
-let secondBox = document.getElementById("clock-second");
-let daySideBox = document.getElementById("clock-dayside");
-// secondary clock elements
-const hourBox2 = document.getElementById("clock2-hour");
-const minuteBox2 = document.getElementById("clock2-minute");
-const secondBox2 = document.getElementById("clock2-second");
+let useTwelveHour = storage.get("paphana-clock-format", "24") === "12";
+let temperatureUnit =
+  storage.get("paphana-clock-unit", "C") === "F" ? "F" : "C";
+let clockTheme =
+  storage.get("paphana-clock-theme", "light") === "dark" ? "dark" : "light";
+let showSeconds = storage.get("paphana-clock-seconds", "show") !== "hide";
 
-// toggle seconds visibility now that elements exist
-if (isDual){
-    secondBoxColon.classList.add('display-none');
-    secondBox.classList.add('display-none');
-    if (secondBox2Colon) secondBox2Colon.classList.add('display-none');
-    if (secondBox2) secondBox2.classList.add('display-none');
-} else {
-    secondBoxColon.classList.remove('display-none');
-    secondBox.classList.remove('display-none');
+const themeToggle = document.getElementById("clock-theme-toggle");
+const secondsToggle = document.getElementById("clock-seconds-toggle");
+const formatToggle = document.getElementById("clock-format-toggle");
+const unitToggle = document.getElementById("clock-unit-toggle");
+
+function renderThemeControl() {
+  document.documentElement.dataset.theme = clockTheme;
+  document.documentElement.style.colorScheme = clockTheme;
+  document.documentElement.style.backgroundColor =
+    clockTheme === "dark" ? "#241b25" : "#eee7ed";
+  themeToggle.innerHTML =
+    clockTheme === "dark"
+      ? '<i class="bi bi-sun" aria-hidden="true"></i>'
+      : '<i class="bi bi-moon-stars" aria-hidden="true"></i>';
+  themeToggle.setAttribute(
+    "aria-label",
+    clockTheme === "dark" ? "Use light mode" : "Use dark mode",
+  );
+  themeToggle.setAttribute("aria-pressed", String(clockTheme === "dark"));
 }
 
-// helpers for rolling animation
-function pad2(v) {
-    return v.toString().padStart(2, '0');
+function renderPreferenceControls() {
+  document.getElementById("clock-format-label").textContent = useTwelveHour
+    ? "12"
+    : "24";
+  formatToggle.setAttribute(
+    "aria-label",
+    useTwelveHour ? "Use 24-hour time" : "Use 12-hour time",
+  );
+  formatToggle.setAttribute("aria-pressed", String(useTwelveHour));
+  document.getElementById("clock-unit-label").textContent =
+    temperatureUnit === "C" ? "°C" : "°F";
+  unitToggle.setAttribute(
+    "aria-label",
+    temperatureUnit === "C" ? "Use Fahrenheit" : "Use Celsius",
+  );
+  unitToggle.setAttribute("aria-pressed", String(temperatureUnit === "F"));
+  secondsToggle.setAttribute(
+    "aria-label",
+    showSeconds ? "Hide seconds" : "Show seconds",
+  );
+  secondsToggle.setAttribute("aria-pressed", String(showSeconds));
+  applySecondsVisibility();
 }
 
-function animateClockBox(boxEl, prevValue, nextValue) {
-    if (prevValue === nextValue) return; // no change, no animation
-
-    // Build roller structure: [prev] on top, [next] below
-    const roller = document.createElement('span');
-    roller.className = 'clock-roller';
-
-    const linePrev = document.createElement('span');
-    linePrev.className = 'clock-line';
-    linePrev.textContent = prevValue;
-
-    const lineNext = document.createElement('span');
-    lineNext.className = 'clock-line';
-    lineNext.textContent = nextValue;
-
-    // Replace content with roller
-    boxEl.innerHTML = '';
-    roller.appendChild(linePrev);
-    roller.appendChild(lineNext);
-    boxEl.appendChild(roller);
-
-    // force reflow then animate up
-    void roller.offsetHeight;
-    roller.classList.add('clock-animate-up');
-
-    const onDone = function() {
-        roller.removeEventListener('transitionend', onDone);
-        boxEl.textContent = nextValue; // settle to new value
-    };
-    roller.addEventListener('transitionend', onDone);
+function applySecondsVisibility() {
+  [
+    "clock-second-colon",
+    "clock-second",
+    "clock2-second-colon",
+    "clock2-second",
+  ].forEach((id) => {
+    document.getElementById(id).classList.toggle("display-none", !showSeconds);
+  });
 }
 
-let prevHour = null, prevMinute = null, prevSecond = null;
-let prevHour2 = null, prevMinute2 = null, prevSecond2 = null;
+themeToggle.addEventListener("click", () => {
+  clockTheme = clockTheme === "dark" ? "light" : "dark";
+  storage.set("paphana-clock-theme", clockTheme);
+  renderThemeControl();
+});
+
+secondsToggle.addEventListener("click", () => {
+  showSeconds = !showSeconds;
+  storage.set("paphana-clock-seconds", showSeconds ? "show" : "hide");
+  previousPrimary = { hour: null, minute: null, second: null };
+  previousSecondary = { hour: null, minute: null, second: null };
+  renderPreferenceControls();
+  setClock();
+});
+
+formatToggle.addEventListener("click", () => {
+  useTwelveHour = !useTwelveHour;
+  storage.set("paphana-clock-format", useTwelveHour ? "12" : "24");
+  previousPrimary = { hour: null, minute: null, second: null };
+  previousSecondary = { hour: null, minute: null, second: null };
+  renderPreferenceControls();
+  setClock();
+  renderWeatherUpdatedTime();
+});
+
+unitToggle.addEventListener("click", () => {
+  temperatureUnit = temperatureUnit === "C" ? "F" : "C";
+  storage.set("paphana-clock-unit", temperatureUnit);
+  renderPreferenceControls();
+  renderWeather();
+});
+
+renderThemeControl();
+renderPreferenceControls();
+
+const primaryClock = {
+  date: document.getElementById("clock-date"),
+  hour: document.getElementById("clock-hour"),
+  minute: document.getElementById("clock-minute"),
+  second: document.getElementById("clock-second"),
+  period: document.getElementById("clock-period"),
+  daySide: document.getElementById("clock-dayside"),
+};
+const secondaryClock = {
+  date: document.getElementById("clock2-date"),
+  hour: document.getElementById("clock2-hour"),
+  minute: document.getElementById("clock2-minute"),
+  second: document.getElementById("clock2-second"),
+  period: document.getElementById("clock2-period"),
+  daySide: document.getElementById("clock2-dayside"),
+};
+
+let previousPrimary = { hour: null, minute: null, second: null };
+let previousSecondary = { hour: null, minute: null, second: null };
+const solarTimes = {
+  primary: { sunrise: null, sunset: null },
+  secondary: { sunrise: null, sunset: null },
+};
+
+function animateClockBox(element, previousValue, nextValue) {
+  if (previousValue === nextValue) return;
+  if (previousValue === null) {
+    element.textContent = nextValue;
+    return;
+  }
+  const roller = document.createElement("span");
+  roller.className = "clock-roller";
+  [previousValue, nextValue].forEach((value) => {
+    const line = document.createElement("span");
+    line.className = "clock-line";
+    line.textContent = value;
+    roller.appendChild(line);
+  });
+  element.replaceChildren(roller);
+  void roller.offsetHeight;
+  roller.classList.add("clock-animate-up");
+  roller.addEventListener(
+    "transitionend",
+    () => {
+      element.textContent = nextValue;
+    },
+    { once: true },
+  );
+}
+
+function getClockParts(date, timeZone) {
+  const options = {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: useTwelveHour,
+  };
+  if (!useTwelveHour) options.hourCycle = "h23";
+  const parts = new Intl.DateTimeFormat("en-US", options).formatToParts(date);
+  const values = Object.fromEntries(
+    parts
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value]),
+  );
+  return {
+    hour: values.hour.padStart(2, "0"),
+    minute: values.minute.padStart(2, "0"),
+    second: values.second.padStart(2, "0"),
+    period: values.dayPeriod || "",
+  };
+}
+
+function minuteOfDay(date, timeZone) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const values = Object.fromEntries(
+    parts
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value]),
+  );
+  return Number(values.hour) * 60 + Number(values.minute);
+}
+
+function solarMinute(isoValue) {
+  const match = /T(\d{2}):(\d{2})/.exec(isoValue || "");
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+function isDaylight(date, timeZone, solar) {
+  const nowMinute = minuteOfDay(date, timeZone);
+  const sunriseMinute = solarMinute(solar.sunrise);
+  const sunsetMinute = solarMinute(solar.sunset);
+  if (sunriseMinute !== null && sunsetMinute !== null) {
+    return nowMinute >= sunriseMinute && nowMinute < sunsetMinute;
+  }
+  return nowMinute >= 360 && nowMinute < 1080;
+}
+
+function updateClock(clock, previous, zone, solar, showSeconds) {
+  const now = new Date();
+  const parts = getClockParts(now, zone.timeZone);
+  animateClockBox(clock.hour, previous.hour, parts.hour);
+  animateClockBox(clock.minute, previous.minute, parts.minute);
+  if (showSeconds) animateClockBox(clock.second, previous.second, parts.second);
+  previous.hour = parts.hour;
+  previous.minute = parts.minute;
+  previous.second = parts.second;
+  clock.period.textContent = parts.period;
+  clock.date.textContent = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone.timeZone,
+    dateStyle: "full",
+  }).format(now);
+  const daylight = isDaylight(now, zone.timeZone, solar);
+  clock.daySide.className = daylight ? "bi bi-sun" : "bi bi-moon-stars";
+  clock.daySide.setAttribute("aria-label", daylight ? "Daytime" : "Nighttime");
+}
 
 function setClock() {
-    currentTime = new Date();
-
-    let timeString = currentTime.toLocaleTimeString("en-UK", {timeZone: selectedTimezone, hour12: false}).split(":");
-    let h = pad2(parseInt(timeString[0], 10));
-    let m = pad2(parseInt(timeString[1], 10));
-    let s = pad2(parseInt(timeString[2], 10));
-
-    // initial render without animation
-    if (prevHour === null) {
-        hourBox.textContent = h;
-        minuteBox.textContent = m;
-        if (!selectedZone2) secondBox.textContent = s;
-    } else {
-        animateClockBox(hourBox, prevHour, h);
-        animateClockBox(minuteBox, prevMinute, m);
-        if (!selectedZone2) animateClockBox(secondBox, prevSecond, s);
-    }
-
-    prevHour = h; prevMinute = m; prevSecond = s;
-
-    let dateString = dateBox.innerText = `${currentTime.toLocaleDateString("en-UK", {timeZone: selectedTimezone, dateStyle: "full"})}`.split(' ');
-    dateBox.innerText = `${dateString[0]} ${dateString[2]} ${dateString[1]}, ${dateString[3]}`;
-
-    daySideBox.classList = (h >= '06' && h <= '18') 
-                            ? "ms-3 bi bi-sun fs-4" 
-                            : "ms-3 bi bi-moon-stars fs-4";
-
-    // secondary clock update
-    if (selectedZone2){
-        let timeString2 = currentTime.toLocaleTimeString("en-UK", {timeZone: selectedZone2.timeZone, hour12: false}).split(":");
-        let h2 = pad2(parseInt(timeString2[0], 10));
-        let m2 = pad2(parseInt(timeString2[1], 10));
-        let s2 = pad2(parseInt(timeString2[2], 10));
-
-        if (prevHour2 === null){
-            hourBox2.textContent = h2;
-            minuteBox2.textContent = m2;
-            // seconds hidden in dual mode
-        } else {
-            animateClockBox(hourBox2, prevHour2, h2);
-            animateClockBox(minuteBox2, prevMinute2, m2);
-            // skip seconds animation in dual mode
-        }
-
-        prevHour2 = h2; prevMinute2 = m2; prevSecond2 = s2;
-
-        daySideBox2.classList = (h2 >= '06' && h2 <= '18') 
-                                ? "ms-3 bi bi-sun fs-4" 
-                                : "ms-3 bi bi-moon-stars fs-4";
-
-        let dateString2 = `${currentTime.toLocaleDateString("en-UK", {timeZone: selectedZone2.timeZone, dateStyle: "full"})}`.split(' ');
-        dateBox2.innerText = `${dateString2[0]} ${dateString2[2]} ${dateString2[1]}, ${dateString2[3]}`;
-    }
-};
+  updateClock(
+    primaryClock,
+    previousPrimary,
+    selectedZone,
+    solarTimes.primary,
+    showSeconds,
+  );
+  if (selectedZone2)
+    updateClock(
+      secondaryClock,
+      previousSecondary,
+      selectedZone2,
+      solarTimes.secondary,
+      showSeconds,
+    );
+}
 
 setClock();
 setInterval(setClock, 1000);
 
-// weather part
-let weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${selectedLat}&longitude=${selectedLong}&current=temperature_2m,relative_humidity_2m,apparent_temperature,rain,cloud_cover,wind_speed_10m,wind_direction_10m&timezone=${timezoneURL}&forecast_days=1`,
-    tempBox = document.getElementById("weather-temp"),
-    tempBox1 = document.getElementById("weather-temp-1"),
-    tempBox2 = document.getElementById("weather-temp-2"),
-    tempPrimary = document.getElementById("temp-primary"),
-    tempSecondary = document.getElementById("temp-secondary"),
-    feelLikeBox = document.getElementById("weather-feel-like"),
-    humidityBox = document.getElementById("weather-humidity"),
-    rainBox = document.getElementById("weather-rain"),
-    cloudBox = document.getElementById("weather-cloud"),
-    windSpeedBox = document.getElementById("weather-wind-speed"),
-    windDirBox = document.getElementById("weather-wind-direction"),
-    lastUpdatedBox = document.getElementById("weather-last-updated");
+let primaryWeather = null;
+let secondaryWeather = null;
+let weatherUpdatedAt = null;
 
-function setWeather() {
-    fetch(weatherUrl)
-    .then((res) => {
-        return res.json();
-    })
-    .then((data) => {
-        let currentWeather = data.current;
-        let currentUnits = data.current_units;
-        const primaryTempHtml = `${currentWeather.temperature_2m} <span class="fs-7">${currentUnits.temperature_2m}</span>`;
-        tempBox.innerHTML = primaryTempHtml;
-        if (tempBox1) tempBox1.innerHTML = primaryTempHtml;
-        if (tempPrimary) tempPrimary.innerHTML = primaryTempHtml;
-        feelLikeBox.innerHTML = `feel like ${currentWeather.apparent_temperature} <span class="fs-7">${currentUnits.temperature_2m}</span>`;
-        humidityBox.innerHTML = `${currentWeather.relative_humidity_2m} <span class="fs-7">${currentUnits.relative_humidity_2m}</span>`;
-        rainBox.innerHTML = `${currentWeather.rain} <span class="fs-7">${currentUnits.rain}</span>`;
-        cloudBox.innerHTML = `${currentWeather.cloud_cover} <span class="fs-7">${currentUnits.cloud_cover}</span>`;
-        windSpeedBox.innerHTML = `${currentWeather.wind_speed_10m} <span class="fs-7">${currentUnits.wind_speed_10m}</span>`;
-        windDirBox.innerHTML = `at ${currentWeather.wind_direction_10m}<span class="fs-7">${currentUnits.wind_direction_10m}</span>`;
-        lastUpdatedBox.innerHTML = `Last Updated at ${currentTime.toLocaleTimeString("en-UK", {timeZone: selectedTimezone, hour12: false})}`
-    }) 
-    .catch((err) => {
-        console.error("Weather Error: " + err);
-    });
-    if (selectedZone2){
-        const tz2 = selectedZone2.timeZone.replace('/','%2F');
-        const weatherUrl2 = `https://api.open-meteo.com/v1/forecast?latitude=${selectedZone2.lat}&longitude=${selectedZone2.long}&current=temperature_2m&timezone=${tz2}&forecast_days=1`;
-        fetch(weatherUrl2)
-        .then(res => res.json())
-        .then(data2 => {
-            const t = data2.current.temperature_2m;
-            const u = data2.current_units.temperature_2m;
-            if (tempBox2){
-                tempBox2.innerHTML = `${t} <span class="fs-7">${u}</span>`;
-            }
-            if (tempSecondary){
-                tempSecondary.innerHTML = `${t} <span class="fs-7">${u}</span>`;
-            }
-        })
-        .catch(err => console.error("Weather 2 Error: " + err));
+function formatTemperature(celsius) {
+  const value =
+    temperatureUnit === "C" ? Number(celsius) : (Number(celsius) * 9) / 5 + 32;
+  const rounded = Math.round(value * 10) / 10;
+  return `${rounded}<small>°${temperatureUnit}</small>`;
+}
+
+function renderWeatherUpdatedTime() {
+  if (!weatherUpdatedAt) return;
+  const options = {
+    timeZone: selectedZone.timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: useTwelveHour,
+  };
+  if (!useTwelveHour) options.hourCycle = "h23";
+  document.getElementById("weather-last-updated").textContent =
+    `Updated ${new Intl.DateTimeFormat("en-US", options).format(weatherUpdatedAt)}`;
+}
+
+function windDirectionName(degrees) {
+  const directions = [
+    "N",
+    "NNE",
+    "NE",
+    "ENE",
+    "E",
+    "ESE",
+    "SE",
+    "SSE",
+    "S",
+    "SSW",
+    "SW",
+    "WSW",
+    "W",
+    "WNW",
+    "NW",
+    "NNW",
+  ];
+  const normalized = ((Number(degrees) % 360) + 360) % 360;
+  return directions[Math.round(normalized / 22.5) % directions.length];
+}
+
+function renderWeather() {
+  if (primaryWeather) {
+    document.getElementById("weather-temp").innerHTML = formatTemperature(
+      primaryWeather.temperature_2m,
+    );
+    document.getElementById("weather-temp-1").innerHTML = formatTemperature(
+      primaryWeather.temperature_2m,
+    );
+    document.getElementById("temp-primary").innerHTML = formatTemperature(
+      primaryWeather.temperature_2m,
+    );
+    document.getElementById("weather-feel-like").innerHTML =
+      `Feels like ${formatTemperature(primaryWeather.apparent_temperature)}`;
+    document.getElementById("weather-humidity").innerHTML =
+      `${primaryWeather.relative_humidity_2m}<small>%</small>`;
+    document.getElementById("weather-rain").innerHTML =
+      `${primaryWeather.rain} <small>mm</small>`;
+    document.getElementById("weather-cloud").innerHTML =
+      `${primaryWeather.cloud_cover}<small>%</small>`;
+    document.getElementById("weather-wind-speed").innerHTML =
+      `${primaryWeather.wind_speed_10m} <small>km/h</small> @ ${windDirectionName(primaryWeather.wind_direction_10m)}`;
+    document.getElementById("weather-wind-direction").textContent = "";
+  }
+  if (secondaryWeather) {
+    document.getElementById("weather-temp-2").innerHTML = formatTemperature(
+      secondaryWeather.temperature_2m,
+    );
+    document.getElementById("temp-secondary").innerHTML = formatTemperature(
+      secondaryWeather.temperature_2m,
+    );
+  }
+}
+
+function weatherUrl(zone, fields) {
+  return (
+    `https://api.open-meteo.com/v1/forecast?latitude=${zone.lat}&longitude=${zone.long}` +
+    `&current=${fields}&daily=sunrise,sunset&timezone=${encodeURIComponent(zone.timeZone)}&forecast_days=1`
+  );
+}
+
+const WEATHER_CACHE_MAX_AGE = 15 * 60 * 1000;
+const WEATHER_CACHE_PREFIX = "paphana-clock-weather-v1:";
+const CURRENT_WEATHER_FIELDS =
+  "temperature_2m,relative_humidity_2m,apparent_temperature,rain,cloud_cover,wind_speed_10m,wind_direction_10m";
+
+function readWeatherCache(zone) {
+  try {
+    const cached = JSON.parse(
+      localStorage.getItem(`${WEATHER_CACHE_PREFIX}${zone.zoneKey}`),
+    );
+    const age = Date.now() - cached?.updatedAt;
+    if (
+      !cached?.current ||
+      !Number.isFinite(cached.updatedAt) ||
+      age < 0 ||
+      age >= WEATHER_CACHE_MAX_AGE
+    ) {
+      return null;
     }
-};
+    return cached;
+  } catch (_error) {
+    return null;
+  }
+}
 
-setWeather();
-setInterval(setWeather, 60 * 60 * 1000); // refresh every hour
+function writeWeatherCache(zone, weather) {
+  try {
+    localStorage.setItem(
+      `${WEATHER_CACHE_PREFIX}${zone.zoneKey}`,
+      JSON.stringify(weather),
+    );
+  } catch (_error) {
+    // Weather still works when persistent storage is unavailable.
+  }
+}
+
+async function getWeatherForZone(zone) {
+  const cached = readWeatherCache(zone);
+  if (cached) return cached;
+
+  const response = await fetch(weatherUrl(zone, CURRENT_WEATHER_FIELDS));
+  if (!response.ok)
+    throw new Error(
+      `Weather request failed for ${zone.zoneKey} (${response.status})`,
+    );
+  const data = await response.json();
+  const weather = {
+    current: data.current,
+    sunrise: data.daily?.sunrise?.[0] || null,
+    sunset: data.daily?.sunset?.[0] || null,
+    updatedAt: Date.now(),
+  };
+  writeWeatherCache(zone, weather);
+  return weather;
+}
+
+async function fetchWeather() {
+  try {
+    const primaryData = await getWeatherForZone(selectedZone);
+    primaryWeather = primaryData.current;
+    solarTimes.primary.sunrise = primaryData.sunrise;
+    solarTimes.primary.sunset = primaryData.sunset;
+    weatherUpdatedAt = new Date(primaryData.updatedAt);
+
+    if (selectedZone2) {
+      const secondaryData = await getWeatherForZone(selectedZone2);
+      secondaryWeather = secondaryData.current;
+      solarTimes.secondary.sunrise = secondaryData.sunrise;
+      solarTimes.secondary.sunset = secondaryData.sunset;
+    }
+    renderWeatherUpdatedTime();
+    renderWeather();
+    setClock();
+  } catch (error) {
+    console.error("Weather Error:", error);
+    document.getElementById("weather-last-updated").textContent =
+      "Weather unavailable";
+  }
+}
+
+fetchWeather();
+setInterval(fetchWeather, 60 * 60 * 1000);
+
+const currentClockMode = selectedZone2 ? "dual" : "single";
+let shouldPlayEntrance = true;
+try {
+  const previousClockMode = sessionStorage.getItem(
+    "paphana-clock-animation-mode",
+  );
+  shouldPlayEntrance =
+    previousClockMode === null || previousClockMode !== currentClockMode;
+  sessionStorage.setItem("paphana-clock-animation-mode", currentClockMode);
+} catch (_error) {
+  // Play the animation when session storage is unavailable.
+}
+
+if (shouldPlayEntrance) {
+  requestAnimationFrame(() => document.body.classList.add("site-ready"));
+}

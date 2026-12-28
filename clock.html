@@ -5,140 +5,186 @@
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-SPC1LX6EN6"></script>
     <script async src="./js/gtag.js"></script>
-
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-iYQeCzEYFbKjA/T2uDLTpkwGzCiq6soy8tYaI1GyVh/UjpbCx/TYkiZhlZB6+fzT" crossorigin="anonymous">
+    <title>Clock | Paphana Yiwsiw</title>
+    <script>
+        (() => {
+            try {
+                const savedTheme = localStorage.getItem("paphana-clock-theme") === "dark" ? "dark" : "light";
+                document.documentElement.dataset.theme = savedTheme;
+                document.documentElement.style.colorScheme = savedTheme;
+                document.documentElement.style.backgroundColor = savedTheme === "dark" ? "#241b25" : "#eee7ed";
+            } catch (_error) {
+                document.documentElement.dataset.theme = "light";
+            }
+        })();
+    </script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Manrope:wght@300;400;700&family=Noto+Sans+Thai:wght@300;400;700&family=Noto+Color+Emoji&display=swap"
         rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-u1OknCvxWvY5kfmNBILK2hRnQC3Pr17a+RTT6rIHI7NnikvbZlHgTPOOmMi466C8" crossorigin="anonymous"
-        defer></script>
-    <script src="./js/theme.js"></script>
     <link rel="stylesheet" href="./css/clock.css">
     <script src="./js/clock-zone.js" defer></script>
-    <title>Clock</title>
+    <script src="./js/clock.js" defer></script>
 </head>
 
-<body class="d-flex flex-column h-100 mb-5">
-    <main class="flex-shrink-0 p-5 my-auto">
-        <div class="container text-white">
-            <div id="clock-dual-wrapper">
-                <div id="clock1-section" class="clock-section">
-                    <div class="my-1">
-                        <span class="fs-6">
-                            <span class="noto-color-emoji-regular" id="zone-emoji"></span> <span id="zone-name"></span>
-                        </span>
-                        <div class="fs-7 text-secondary" id="zone-dst"></div>
-                    </div>
-                    <div class="d-flex flex-row justify-content-between">
-                        <span class="fs-3" id="clock-date">Initializing...</span>
-                        <span>
-                            <span class="me-1 fs-6 text-secondary" id="temp-primary"></span>
-                            <i class="" id="clock-dayside"></i>
-                        </span>
-                    </div>
-                    <hr>
-                    <div class="d-flex flex-row justify-content-center">
-                        <span class="mx-3 fs-96 clock-box" id="clock-hour">..</span>
-                        <span class="mx-3 fs-96">:</span>
-                        <span class="mx-3 fs-96 clock-box" id="clock-minute">..</span>
-                        <span class="mx-3 fs-96 opacity-50" id="clock-second-colon">:</span>
-                        <span class="mx-3 fs-96 clock-box opacity-50" id="clock-second">..</span>
-                    </div>
-                </div>
-                <div id="clock2-section" class="clock-section display-none">
-                <div class="my-1">
-                    <span class="fs-6">
-                        <span class="noto-color-emoji-regular" id="zone2-emoji"></span> <span id="zone2-name"></span>
-                    </span>
-                    <div class="fs-7 text-secondary" id="zone2-dst"></div>
-                </div>
-                <div class="d-flex flex-row justify-content-between">
-                    <span class="fs-3" id="clock2-date">Initializing...</span>
-                    <span>
-                        <span class="me-1 fs-6 text-secondary" id="temp-secondary"></span>
-                        <i class="" id="clock2-dayside"></i>
-                    </span>
-                </div>
-                    <hr>
-                    <div class="d-flex flex-row justify-content-center">
-                    <span class="mx-3 fs-96 clock-box" id="clock2-hour">..</span>
-                    <span class="mx-3 fs-96">:</span>
-                    <span class="mx-3 fs-96 clock-box" id="clock2-minute">..</span>
-                    <span class="mx-3 fs-96 opacity-50" id="clock2-second-colon">:</span>
-                    <span class="mx-3 fs-96 clock-box opacity-50" id="clock2-second">..</span>
-                </div>
-                </div>
-            </div>
-            <div class="d-flex flex-column align-items-end display-none" id="temp-side">
-                <div class="weather-box">
-                    <span class="fs-7"><i class="bi bi-thermometer-sun"></i> Temperature</span><br/>
-                    <span class="fs-2" id="weather-temp-1">..</span>
-                </div>
-                <div class="weather-box mt-2">
-                    <span class="fs-7"><i class="bi bi-thermometer-sun"></i> Temperature</span><br/>
-                    <span class="fs-2" id="weather-temp-2">..</span>
-                </div>
-            </div>
-            <hr id="weather-divider">
-            <div class="d-flex flex-row justify-content-center" id="weather-section">
-                <div class="me-2 weather-box">
-                    <span class="fs-7"><i class="bi bi-thermometer-sun"></i> Temperature</span><br/>
-                    <span class="fs-2" id="weather-temp">..</span><br/>
-                    <span class="fs-7" id="weather-feel-like">..</span>
-                </div>
-                <div class="me-2 weather-box">
-                    <span class="fs-7"><i class="bi bi-moisture"></i> Humidity</span><br/>
-                    <span class="fs-2" id="weather-humidity">..</span>
-                </div>
-                <div class="me-2 weather-box">
-                    <span class="fs-7"><i class="bi bi-cloud-rain"></i> Rain Level</span><br/>
-                    <span class="fs-2" id="weather-rain">..</span>
-                </div>
-                <div class="me-2 weather-box">
-                    <span class="fs-7"><i class="bi bi-clouds"></i> Cloud Cover</span><br/>
-                    <span class="fs-2" id="weather-cloud">..</span>
-                </div>
-                <div class="me-2 weather-box">
-                    <span class="fs-7"><i class="bi bi-wind"></i> Wind</span><br/>
-                    <span class="fs-2" id="weather-wind-speed">..</span><br/>
-                    <span class="fs-7" id="weather-wind-direction">..</span>
-                </div>
-            </div>
-            <div class="d-flex flex-row justify-content-center mt-3" id="weather-last-updated-row">
-                <span class="fs-7 text-secondary" id="weather-last-updated">..</span>
-            </div>
+<body class="clock-page">
+    <div class="clock-decoration clock-decoration--left" aria-hidden="true">
+        <span class="clock-decoration__bar clock-decoration__bar--one"></span>
+        <span class="clock-decoration__bar clock-decoration__bar--two"></span>
+        <span class="clock-decoration__bar clock-decoration__bar--three"></span>
+        <span class="clock-decoration__bar clock-decoration__bar--four"></span>
+    </div>
+    <div class="clock-decoration clock-decoration--right" aria-hidden="true">
+        <span class="clock-decoration__bar clock-decoration__bar--one"></span>
+        <span class="clock-decoration__bar clock-decoration__bar--two"></span>
+        <span class="clock-decoration__bar clock-decoration__bar--three"></span>
+        <span class="clock-decoration__bar clock-decoration__bar--four"></span>
+    </div>
+
+    <header class="clock-toolbar" aria-label="Clock controls">
+        <a class="clock-control clock-control--home" href="/" aria-label="Go to the home page" title="Home">
+            <i class="bi bi-house-door" aria-hidden="true"></i>
+        </a>
+        <div class="clock-toolbar__settings">
+            <button class="clock-control" id="clock-theme-toggle" type="button" aria-label="Use dark mode"
+                title="Toggle light or dark mode">
+                <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            </button>
+            <button class="clock-control" id="clock-seconds-toggle" type="button" aria-label="Hide seconds"
+                title="Toggle seconds">
+                <i class="bi bi-stopwatch" aria-hidden="true"></i>
+            </button>
+            <button class="clock-control clock-control--text" id="clock-format-toggle" type="button"
+                aria-label="Use 12-hour time" title="Toggle 12 or 24-hour time">
+                <span id="clock-format-label">24</span>
+            </button>
+            <button class="clock-control clock-control--text" id="clock-unit-toggle" type="button"
+                aria-label="Use Fahrenheit" title="Toggle Celsius or Fahrenheit">
+                <span id="clock-unit-label">°C</span>
+            </button>
         </div>
-    </main>
-    <!-- Sticky footer -->
-    <footer class="footer">
-        <div class="container p-2 small d-flex flex-row justify-content-center">
-            <div class="zone-picker-compact">
-                <div class="zone-picker-labels text-secondary">
+    </header>
+
+    <main class="clock-main">
+        <div class="clock-content">
+            <div class="clock-layout">
+                <div id="clock-dual-wrapper" class="clock-time-column">
+                    <section id="clock1-section" class="clock-section" aria-label="Primary clock">
+                        <header class="clock-location">
+                            <span class="clock-location__name">
+                                <span class="noto-color-emoji-regular" id="zone-emoji"></span>
+                                <span id="zone-name"></span>
+                            </span>
+                            <span class="clock-location__meta">
+                                <span class="clock-location__offset" id="zone-offset"></span>
+                                <span>&nbsp;/&nbsp;</span>
+                                <span class="clock-location__dst" id="zone-dst"></span>
+                            </span>
+                        </header>
+                        <div class="clock-date-row">
+                            <span id="clock-date">Initializing...</span>
+                            <i id="clock-dayside" aria-label="Day or night indicator"></i>
+                        </div>
+                        <div class="clock-time" aria-label="Current time">
+                            <span class="clock-box" id="clock-hour">..</span><span class="clock-colon">:</span><span
+                                class="clock-box" id="clock-minute">..</span><span class="clock-secondary-time"
+                                id="clock-second-colon">:</span><span class="clock-box clock-secondary-time"
+                                id="clock-second">..</span><span class="clock-period" id="clock-period"></span>
+                        </div>
+                    </section>
+
+                    <section id="clock2-section" class="clock-section clock-section--secondary display-none"
+                        aria-label="Secondary clock">
+                        <header class="clock-location">
+                            <span class="clock-location__name">
+                                <span class="noto-color-emoji-regular" id="zone2-emoji"></span>
+                                <span id="zone2-name"></span>
+                            </span>
+                            <span class="clock-location__meta">
+                                <span class="clock-location__offset" id="zone2-offset"></span>
+                                <span>&nbsp;/&nbsp;</span>
+                                <span class="clock-location__dst" id="zone2-dst"></span>
+                            </span>
+                        </header>
+                        <div class="clock-date-row">
+                            <span id="clock2-date">Initializing...</span>
+                            <i id="clock2-dayside" aria-label="Day or night indicator"></i>
+                        </div>
+                        <div class="clock-time clock-time--secondary" aria-label="Secondary current time">
+                            <span class="clock-box" id="clock2-hour">..</span><span class="clock-colon">:</span><span
+                                class="clock-box" id="clock2-minute">..</span><span class="clock-secondary-time"
+                                id="clock2-second-colon">:</span><span class="clock-box clock-secondary-time"
+                                id="clock2-second">..</span><span class="clock-period" id="clock2-period"></span>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="clock-weather-column" aria-label="Current weather">
+                    <div class="clock-weather-heading">
+                        <span>Weather</span>
+                        <span id="weather-last-updated">Updating...</span>
+                    </div>
+                    <div id="weather-section" class="weather-grid">
+                        <div class="weather-box">
+                            <span class="weather-label"><i class="bi bi-thermometer-sun"></i> Temperature</span>
+                            <strong id="weather-temp">..</strong>
+                            <span class="weather-detail" id="weather-feel-like">..</span>
+                        </div>
+                        <div class="weather-box">
+                            <span class="weather-label"><i class="bi bi-moisture"></i> Humidity</span>
+                            <strong id="weather-humidity">..</strong>
+                        </div>
+                        <div class="weather-box">
+                            <span class="weather-label"><i class="bi bi-cloud-rain"></i> Rain Level</span>
+                            <strong id="weather-rain">..</strong>
+                        </div>
+                        <div class="weather-box">
+                            <span class="weather-label"><i class="bi bi-clouds"></i> Cloud Cover</span>
+                            <strong id="weather-cloud">..</strong>
+                        </div>
+                        <div class="weather-box weather-box--wide">
+                            <span class="weather-label"><i class="bi bi-wind"></i> Wind</span>
+                            <strong id="weather-wind-speed">..</strong>
+                            <span class="weather-detail" id="weather-wind-direction">..</span>
+                        </div>
+                    </div>
+                    <div id="temp-side" class="weather-grid weather-grid--dual display-none">
+                        <div class="weather-box">
+                            <span class="weather-label" id="weather-temp-1-label">Primary temperature</span>
+                            <strong id="weather-temp-1">..</strong>
+                        </div>
+                        <div class="weather-box">
+                            <span class="weather-label" id="weather-temp-2-label">Secondary temperature</span>
+                            <strong id="weather-temp-2">..</strong>
+                        </div>
+                    </div>
+                    <span class="display-none" id="temp-primary"></span>
+                    <span class="display-none" id="temp-secondary"></span>
+                </aside>
+            </div>
+
+            <section class="zone-picker-compact" aria-label="Time zone selection">
+                <div class="zone-picker-labels" aria-hidden="true">
                     <span>Primary</span>
                     <span></span>
                     <span>Secondary</span>
                 </div>
                 <div class="zone-picker-controls">
-                    <select id="zone-select-1" class="form-select form-select-sm"></select>
-                    <button id="zone-switch" class="btn btn-sm btn-outline-secondary" type="button" aria-label="Switch primary and secondary" title="Switch">
-                        <i class="bi bi-arrow-left-right"></i>
+                    <select id="zone-select-1" aria-label="Primary time zone"></select>
+                    <button id="zone-switch" type="button" aria-label="Switch primary and secondary time zones"
+                        title="Switch time zones">
+                        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
                     </button>
-                    <select id="zone-select-2" class="form-select form-select-sm"></select>
+                    <select id="zone-select-2" aria-label="Secondary time zone"></select>
                 </div>
-            </div>
-            <div id="zone-selector"></div>
+            </section>
         </div>
-    </footer>
-    <!-- load JS script last and defer -->
-    <script src="./js/clock.js" defer></script>
+    </main>
 </body>
 
 </html>
