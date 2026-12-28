@@ -1,0 +1,125 @@
+/* Album viewer inside the shared content-page shell. */
+.gallery-view-content {
+    padding-bottom: 6rem;
+}
+
+.gallery-view-layout {
+    padding-top: calc(var(--content-header-height) + clamp(1.75rem, 4vw, 3.5rem));
+    padding-bottom: 2rem;
+}
+
+.gallery-view-heading {
+    max-width: 62rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.gallery-view-heading h1 {
+    max-width: 24ch;
+    margin: 0 0 0.75rem;
+    color: #fff !important;
+    font-size: clamp(2.25rem, 5vw, 4.75rem);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 0.98;
+    text-wrap: balance;
+}
+
+.gallery-view-heading p {
+    max-width: 58rem;
+    margin: 0;
+    color: color-mix(in srgb, #fff 88%, var(--primary)) !important;
+    font-size: clamp(0.92rem, 1.2vw, 1.05rem);
+    line-height: 1.55;
+}
+
+.gallery-view-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(0.65rem, 1.25vw, 1rem);
+    width: 100%;
+}
+
+.gallery-view-item {
+    min-width: 0;
+}
+
+.gallery-view-page .image-container {
+    width: 100%;
+    margin: 0;
+    border-color: color-mix(in srgb, #fff 24%, transparent);
+    border-radius: 0.8rem;
+    background: color-mix(in srgb, #fff 6%, var(--primary));
+    box-shadow: none;
+    transition: transform 180ms ease, border-color 180ms ease,
+        background-color 180ms ease;
+}
+
+.gallery-view-page .image-container--portrait {
+    aspect-ratio: 2 / 3;
+}
+
+.gallery-view-page .image-container:hover,
+.gallery-view-page .image-container:focus-within {
+    border-color: #fff;
+    background: #fff;
+    transform: translateY(-0.25rem);
+}
+
+.gallery-view-page .gallery-thumb {
+    border-radius: inherit;
+}
+
+.gallery-view-page.site-ready .gallery-view-heading,
+.gallery-view-page.site-ready .gallery-view-grid {
+    animation: gallery-view-content-in 0.65s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.gallery-view-page.site-ready .gallery-view-grid {
+    animation-delay: 100ms;
+}
+
+@keyframes gallery-view-content-in {
+    from {
+        opacity: 0;
+        transform: translateY(1rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 699.98px) {
+    .gallery-view-layout {
+        padding-top: calc(var(--content-header-height) + 1.5rem);
+    }
+
+    .gallery-view-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 419.98px) {
+    .gallery-view-heading h1 {
+        font-size: clamp(2rem, 11vw, 3rem);
+    }
+
+    .gallery-view-grid {
+        gap: 0.55rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-view-page .image-container,
+    .gallery-view-page.site-ready .gallery-view-heading,
+    .gallery-view-page.site-ready .gallery-view-grid {
+        animation: none;
+        transition: none;
+    }
+
+    .gallery-view-page .image-container:hover,
+    .gallery-view-page .image-container:focus-within {
+        transform: none;
+    }
+}

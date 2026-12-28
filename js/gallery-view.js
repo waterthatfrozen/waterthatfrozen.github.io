@@ -2,7 +2,7 @@ function createImage(basePath, albumName, index, shouldLazyLoad = true){
     const imageSrc = `img/gallery/${basePath}/${index}.jpg`;
     const placeholderSrc = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjVmNWY1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OTk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkxvYWRpbmcuLi48L3RleHQ+PC9zdmc+';
     
-    return `<div class="col mb-3">
+    return `<div class="gallery-view-item">
         <div class="image-container" data-image-index="${index}" data-image-src="${imageSrc}" data-album-name="${albumName}">
             <img 
                 ${shouldLazyLoad ? `data-src="${imageSrc}"` : `src="${imageSrc}"`}
@@ -16,6 +16,14 @@ function createImage(basePath, albumName, index, shouldLazyLoad = true){
             ${shouldLazyLoad ? '<div class="loading-spinner"><div class="spinner"></div></div>' : ''}
         </div>
     </div>`;
+}
+
+function updateThumbnailOrientation(imageElement, sourceImage = imageElement) {
+    const container = imageElement.closest('.image-container');
+    if (!container || !sourceImage.naturalWidth || !sourceImage.naturalHeight) return;
+
+    container.classList.toggle('image-container--portrait',
+        sourceImage.naturalHeight > sourceImage.naturalWidth);
 }
 
 // Modal state management
@@ -244,7 +252,20 @@ function setupModalEventListeners() {
 
 // Lazy loading implementation using Intersection Observer
 function initializeLazyLoading() {
+    const galleryImages = document.querySelectorAll('.gallery-thumb');
     const lazyImages = document.querySelectorAll('.lazy-image');
+
+    galleryImages.forEach((img) => {
+        img.addEventListener('load', () => {
+            if (!img.classList.contains('lazy-image')) {
+                updateThumbnailOrientation(img);
+            }
+        });
+
+        if (img.complete && !img.classList.contains('lazy-image')) {
+            updateThumbnailOrientation(img);
+        }
+    });
     
     if ('IntersectionObserver' in window) {
         const imageObserver = new IntersectionObserver((entries) => {
@@ -265,6 +286,7 @@ function initializeLazyLoading() {
                         img.src = actualSrc;
                         img.classList.remove('lazy-image');
                         img.classList.add('loaded');
+                        updateThumbnailOrientation(img, tempImg);
                         // Force remove any blur filter
                         img.style.filter = 'none';
                         if (spinner) spinner.style.display = 'none';
@@ -323,6 +345,9 @@ function hashchange(){
         if (currentImageElement.classList.contains('lazy-image')) {
             const actualSrc = currentImageElement.dataset.src;
             if (actualSrc) {
+                currentImageElement.addEventListener('load', () => {
+                    updateThumbnailOrientation(currentImageElement);
+                }, { once: true });
                 currentImageElement.src = actualSrc;
                 currentImageElement.classList.remove('lazy-image');
                 currentImageElement.classList.add('loaded');
@@ -337,13 +362,14 @@ function contentLoad(){
     const urlParams = new URLSearchParams(window.location.search);
     const albumID = urlParams.get("album");
     currentAlbum = albums.find(item => item.id == albumID);
-    if (!currentAlbum) { window.location.href = "gallery-main.html"; }
+    if (!currentAlbum) {
+        window.location.href = "gallery-main.html";
+        return;
+    }
     
     // Set album name
     const albumName = document.getElementById("album-name");
-    const topButtonText = document.getElementById("top-button");
-    albumName.innerHTML = currentAlbum.name;
-    topButtonText.innerHTML = "Album View - " + currentAlbum.name;
+    albumName.textContent = currentAlbum.name;
 
     // Set album description
     const albumDescription = document.getElementById("album-description");
@@ -362,26 +388,12 @@ function contentLoad(){
     setupModalEventListeners();
 
     // Highlight current image border
-    let currentImage = window.location.hash;
     hashchange();
+
+    requestAnimationFrame(() => {
+        document.body.classList.add("site-ready");
+    });
 }
-
-// Go to top button
-const topButton = document.getElementById("top-button");
-let windowHeight = window.innerHeight;
-window.onscroll = () => {
-    if(document.body.scrollTop > windowHeight/4 || document.documentElement.scrollTop > windowHeight/4){
-        // slowly fade in the button
-        topButton.style.opacity = 1;
-    }else{
-        // fade out
-        topButton.style.opacity = 0;
-    }
-};
-
-window.onresize = () => {
-    windowHeight = window.innerHeight;
-};
 
 let currentTime = new Date();
 const timeSpan = document.getElementById("time");
